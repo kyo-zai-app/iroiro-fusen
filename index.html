@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; media-src data:">
 <meta name="theme-color" content="#f9f3e7">
-<title>いろいろ ふうせん v1.6</title>
+<title>いろいろ ふうせん v1.6.1</title>
 <style>
 :root{color-scheme:light;--ink:#49362c;--paper:#fffaf0;--edge:#e8dac8;--green:#365e48;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans CJK JP",sans-serif}
 *{box-sizing:border-box}
@@ -351,6 +351,15 @@ body.intro-page{overflow:hidden}
 .lesson-still .picked-finish{transition:none}
 @media(prefers-reduced-motion:reduce){.picked-finish{transition:none}}
 
+/* Keep the remembered paint order visible, but unavailable in drag-only mode. */
+#settings .setting-tap-order[aria-disabled=true] .setting-name{color:#77736b}
+#settings .tap-order-options input:disabled+span{
+ background:#eeeae3;color:#74716b;border-color:#d3ccc1;cursor:default;
+}
+#settings .tap-order-options input:disabled:checked+span{
+ background:#e7e2d9;border-color:#9b968d;color:#656058;
+}
+
 </style>
 </head>
 <body class="intro-page">
@@ -520,6 +529,8 @@ body.intro-page{overflow:hidden}
 <div class="settings-head"><h2 id="settings-title">せってい</h2></div>
 <div class="settings-scroll">
 <div class="setting-row" role="group" aria-labelledby="setting-count"><div class="setting-name"><span id="setting-count">ふうせんの 数</span></div><div class="setting-options"><label><input type="radio" name="count" value="1" checked><span>1つ</span></label><label><input type="radio" name="count" value="2"><span>2つ</span></label></div></div>
+<div class="setting-row" role="group" aria-labelledby="setting-tap-enabled"><div class="setting-name"><span id="setting-tap-enabled">タップ操作</span></div><div class="setting-options"><label><input type="radio" name="tapEnabled" value="on" checked><span>ON</span></label><label><input type="radio" name="tapEnabled" value="off"><span>OFF</span></label></div></div>
+<div class="setting-row" role="group" aria-labelledby="setting-drag-enabled"><div class="setting-name"><span id="setting-drag-enabled">ドラッグ操作</span></div><div class="setting-options"><label><input type="radio" name="dragEnabled" value="on" checked><span>ON</span></label><label><input type="radio" name="dragEnabled" value="off"><span>OFF</span></label></div></div>
 <div class="setting-row setting-tap-order" role="group" aria-labelledby="setting-tap-order" aria-describedby="tap-order-help">
  <div class="setting-name"><span id="setting-tap-order">タップで ぬる じゅんばん</span><small id="tap-order-help">ふうせんが 2つのとき</small></div>
  <div class="setting-options tap-order-options">
@@ -647,7 +658,7 @@ function normalizePalette(value){
   const a=[...new Set(value.filter(i=>Number.isInteger(i)&&i>=0&&i<colors.length))].sort((a,b)=>a-b);
   return a.length?a.slice(0,8):[...standardPalette];
 }
-const config={palette:[...standardPalette],count:1,tapOrder:'color',effect:true,voice:true,motion:null,colorText:false,sideText:false};
+const config={palette:[...standardPalette],count:1,tapOrder:'color',tapEnabled:true,dragEnabled:true,effect:true,voice:true,motion:null,colorText:false,sideText:false};
 function movingInLesson(){return config.motion??!reduced.matches}
 try{
   const p=JSON.parse(window.localStorage.getItem(configKey));
@@ -655,6 +666,9 @@ try{
     config.palette=normalizePalette(p.palette);
     if(p.count===2)config.count=2;
     if(p.tapOrder==='balloon')config.tapOrder='balloon';
+    if(typeof p.tapEnabled==='boolean')config.tapEnabled=p.tapEnabled;
+    if(typeof p.dragEnabled==='boolean')config.dragEnabled=p.dragEnabled;
+    if(!config.tapEnabled&&!config.dragEnabled)config.tapEnabled=config.dragEnabled=true;
     if(typeof p.effect==='boolean')config.effect=p.effect;
     if(typeof p.voice==='boolean')config.voice=p.voice;
     if(typeof p.motion==='boolean')config.motion=p.motion;
@@ -662,7 +676,7 @@ try{
     if(typeof p.sideText==='boolean')config.sideText=p.sideText;
   }
 }catch{}
-let chosen=null,selectedBalloon=null,drag=null,flying=false,flightTimer=0,restoreFocus=false;
+let chosen=null,selectedBalloon=null,balloonTap=null,drag=null,flying=false,flightTimer=0,restoreFocus=false;
 let speech,player,clips={},activeUtterance=null,voiceTicket=0;
 try{
   speech=window.speechSynthesis;
@@ -719,12 +733,18 @@ const buttons=colors.map((c,i)=>{
   b.addEventListener('lostpointercapture',cancel);
   b.addEventListener('click',e=>{
     // Native keyboard/assistive activation; pointer taps are handled exactly once on pointerup.
-    if(e.detail===0&&!drag&&canPlay()){playGrabAudio(e,()=>canPlay()&&!drag);pick(i)}
+    if(e.detail===0&&!drag&&!balloonTap&&config.tapEnabled&&canPlay()){playGrabAudio(e,()=>canPlay()&&!drag);pick(i)}
   });
   return b;
 });
 const canPlay=()=>!flying&&!settings.open&&!shell.classList.contains('opening');
-const balloonFirst=()=>config.count===2&&config.tapOrder==='balloon';
+const balloonFirst=()=>config.tapEnabled&&config.count===2&&config.tapOrder==='balloon';
+const tapOnly=()=>config.tapEnabled&&!config.dragEnabled;
+const directTouch=e=>e.pointerType==='touch'||e.pointerType==='pen';
+function travelExceeded(e,gesture){
+  const over=p=>Math.hypot(p.clientX-gesture.x,p.clientY-gesture.y)>gesture.limit;
+  return over(e)||(typeof e.getCoalescedEvents==='function'&&e.getCoalescedEvents().some(over));
+}
 function sync(){
   const two=config.count===2, first=balloonFirst();
   stage.classList.toggle('duo',two);shell.classList.toggle('show-color-text',config.colorText);
@@ -740,7 +760,7 @@ function sync(){
     s.caption.classList.toggle('both',colorShown&&sideShown);
     s.el.classList.toggle('colored',s.color!==null);
     const picked=first&&selectedBalloon===i;
-    s.button.disabled=!two||flying||(!first&&chosen===null);
+    s.button.disabled=!config.tapEnabled||!two||flying||(!first&&chosen===null);
     s.el.classList.toggle('ready',!first&&two&&chosen!==null&&!drag&&!flying);
     s.el.classList.toggle('is-picked',picked);
     if(first)s.button.setAttribute('aria-pressed',String(picked));else s.button.removeAttribute('aria-pressed');
@@ -753,7 +773,7 @@ function sync(){
 }
 launch.addEventListener('animationend',e=>{if(e.animationName==='mini-release')launch.classList.remove('just-ready')});
 function pick(i){
-  if(!canPlay()||!config.palette.includes(i))return;
+  if(!canPlay()||!config.tapEnabled||!config.palette.includes(i))return;
   if(balloonFirst()){
     if(selectedBalloon!==null)paint(selectedBalloon,i);
     return;
@@ -764,7 +784,7 @@ function pick(i){
 }
 function paint(index,i){
   if(!canPlay()||!config.palette.includes(i)||index<0||index>=config.count)return;
-  const s=slots[index],c=colors[i];if(!balloonFirst())chosen=i;s.color=i;s.hit=performance.now();
+  const s=slots[index],c=colors[i];if(config.tapEnabled&&!balloonFirst())chosen=i;s.color=i;s.hit=performance.now();
   s.skin.style.setProperty('--color',c.hex);
   s.caption.style.setProperty('--chosen',c.hex);s.name.textContent=c.name;
   status.textContent=config.count===1?c.name:sides[index]+'の ふうせん：'+c.name;
@@ -782,19 +802,35 @@ function resetBalloons(){
   slots.forEach(clearSlot);
   sync();
 }
-slots.forEach((s,i)=>s.button.addEventListener('click',()=>{
-  if(!canPlay()||drag||config.count!==2)return;
+function chooseBalloon(i){
+  if(!canPlay()||!config.tapEnabled||drag||balloonTap||config.count!==2||slots[i].button.disabled)return;
   if(balloonFirst()){
-    if(selectedBalloon===i)return;
-    selectedBalloon=i;
-    status.textContent=sides[i]+'の ふうせんを えらんだよ';
+    selectedBalloon=selectedBalloon===i?null:i;
+    status.textContent=selectedBalloon===null?'ふうせんの せんたくを とりけしたよ':sides[i]+'の ふうせんを えらんだよ';
     sync();
   }else if(chosen!==null)paint(i,chosen);
-}));
+}
+slots.forEach((s,i)=>{
+  s.button.addEventListener('click',e=>{
+    // Pointer release already handled this in tap-only mode. Keyboard and
+    // assistive click (detail === 0) still work.
+    if(tapOnly()&&e.detail!==0)return;
+    chooseBalloon(i);
+  });
+  s.button.addEventListener('pointerdown',e=>{
+    if(!tapOnly()||!canPlay()||s.button.disabled||drag||balloonTap||e.button!==0||e.isPrimary===false)return;
+    balloonTap={id:e.pointerId,b:s.button,i,x:e.clientX,y:e.clientY,limit:directTouch(e)?26:18,rejected:false};
+    try{s.button.setPointerCapture(e.pointerId)}catch{}
+  });
+  s.button.addEventListener('lostpointercapture',cancel);
+});
 function begin(e,b,i){
-  if(!canPlay()||b.hidden||drag||e.button!==0||e.isPrimary===false)return;
-  drag={id:e.pointerId,b,i,x:e.clientX,y:e.clientY,atX:e.clientX,atY:e.clientY,moved:false};
-  b.classList.add('grabbed');stage.classList.add('dragging');sync();const grab=drag;playGrabAudio(e,()=>drag===grab&&!grab.moved);
+  if(!canPlay()||b.hidden||drag||balloonTap||e.button!==0||e.isPrimary===false)return;
+  const allowDrag=config.dragEnabled,allowTap=config.tapEnabled,touch=directTouch(e);
+  const limit=!allowDrag?(touch?26:18):allowTap&&touch?16:9;
+  drag={id:e.pointerId,b,i,x:e.clientX,y:e.clientY,atX:e.clientX,atY:e.clientY,moved:false,rejected:false,allowDrag,allowTap,limit};
+  if(allowDrag){b.classList.add('grabbed');stage.classList.add('dragging');sync()}
+  const grab=drag;playGrabAudio(e,()=>drag===grab&&!grab.moved&&!grab.rejected);
   try{b.setPointerCapture(e.pointerId)}catch{}
 }
 function targetAt(x,y){
@@ -812,14 +848,18 @@ function targetAt(x,y){
   }
   return winner;
 }
-function isMoved(e,d){return d.moved||Math.hypot(e.clientX-d.x,e.clientY-d.y)>9}
 function updateTarget(){
   if(!drag||!drag.moved)return;
   const n=targetAt(drag.atX,drag.atY);
   slots.forEach((s,i)=>s.el.classList.toggle('over',i===n));
 }
 function move(e){
-  if(!drag||e.pointerId!==drag.id||!isMoved(e,drag))return;
+  if(balloonTap&&e.pointerId===balloonTap.id){
+    if(travelExceeded(e,balloonTap))balloonTap.rejected=true;
+    return;
+  }
+  if(!drag||e.pointerId!==drag.id||(!drag.moved&&!travelExceeded(e,drag)))return;
+  if(!drag.allowDrag){drag.rejected=true;return}
   drag.moved=true;stage.classList.add('aiming');drag.atX=e.clientX;drag.atY=e.clientY;
   ghost.hidden=false;ghost.style.setProperty('--paint',colors[drag.i].hex);
   ghost.style.transform='translate3d('+(e.clientX-31)+'px,'+(e.clientY-34)+'px,0)';
@@ -832,29 +872,46 @@ function clearDrag(){
   slots.forEach(s=>s.el.classList.remove('over'));sync();
   try{if(b.hasPointerCapture(id))b.releasePointerCapture(id)}catch{}
 }
-function cancel(e){if(drag&&e.pointerId===drag.id)clearDrag()}
+function clearBalloonTap(){
+  if(!balloonTap)return;
+  const {id,b}=balloonTap;balloonTap=null;
+  try{if(b.hasPointerCapture(id))b.releasePointerCapture(id)}catch{}
+}
+function clearInput(){clearDrag();clearBalloonTap()}
+function cancel(e){
+  if(drag&&e.pointerId===drag.id)clearDrag();
+  if(balloonTap&&e.pointerId===balloonTap.id)clearBalloonTap();
+}
 function end(e){
+  if(balloonTap&&e.pointerId===balloonTap.id){
+    const t=balloonTap,accepted=!t.rejected&&!travelExceeded(e,t);
+    clearBalloonTap();
+    if(accepted&&tapOnly())chooseBalloon(t.i);
+    return;
+  }
   if(!drag||e.pointerId!==drag.id)return;
-  const d=drag,r=d.b.getBoundingClientRect(),x=e.clientX,y=e.clientY,wasDrag=isMoved(e,d);
-  const index=wasDrag?targetAt(x,y):-1;
+  const d=drag, moved=d.moved||d.rejected||travelExceeded(e,d);
+  const index=d.allowDrag&&moved?targetAt(e.clientX,e.clientY):-1;
   clearDrag();
-  if(wasDrag){if(index!==-1)paint(index,d.i)}
-  else if(x>=r.left-5&&x<=r.right+5&&y>=r.top-5&&y<=r.bottom+5)pick(d.i);
+  if(index!==-1)paint(index,d.i);
+  else if(!moved&&d.allowTap)pick(d.i);
 }
 document.addEventListener('pointermove',move);
 document.addEventListener('pointerup',end);
 document.addEventListener('pointercancel',cancel);
-window.addEventListener('blur',clearDrag);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)clearDrag()});
+window.addEventListener('blur',clearInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 function syncSettings(){
   byId('palette-count').textContent=config.palette.length+'色';
+  settings.querySelector('.setting-tap-order').setAttribute('aria-disabled',String(!config.tapEnabled));
   for(const radio of settings.querySelectorAll('input[type="radio"]')){
+    if(radio.name==='tapOrder')radio.disabled=!config.tapEnabled;
     radio.checked=radio.name==='count'?Number(radio.value)===config.count:radio.name==='tapOrder'?radio.value===config.tapOrder:(radio.value==='on')===(radio.name==='motion'?movingInLesson():config[radio.name]);
   }
 }
 settingsOpen.addEventListener('click',()=>{
   if(!canPlay())return;
-  clearDrag();syncSettings();settings.showModal();settings.querySelector('.settings-scroll').scrollTop=0;
+  clearInput();syncSettings();settings.showModal();settings.querySelector('.settings-scroll').scrollTop=0;
 });
 settings.addEventListener('close',()=>settingsOpen.focus());
 settings.querySelector('form').addEventListener('submit',e=>{e.preventDefault();settings.close()});
@@ -873,10 +930,15 @@ settings.addEventListener('change',e=>{
   const {name,value}=e.target;
   if(name==='count'){
     if(!['1','2'].includes(value)||Number(value)===config.count)return;
-    config.count=Number(value);clearDrag();stopVoice();resetBalloons();
+    config.count=Number(value);clearInput();stopVoice();resetBalloons();
+  }else if(name==='tapEnabled'||name==='dragEnabled'){
+    if(!['on','off'].includes(value)||config[name]===(value==='on'))return;
+    config[name]=value==='on';
+    if(!config.tapEnabled&&!config.dragEnabled)config[name==='tapEnabled'?'dragEnabled':'tapEnabled']=true;
+    chosen=null;selectedBalloon=null;status.textContent='';clearInput();sync();syncSettings();
   }else if(name==='tapOrder'){
-    if(!['color','balloon'].includes(value)||config.tapOrder===value)return;
-    config.tapOrder=value;chosen=null;selectedBalloon=null;status.textContent='';clearDrag();sync();
+    if(!config.tapEnabled||!['color','balloon'].includes(value)||config.tapOrder===value)return;
+    config.tapOrder=value;chosen=null;selectedBalloon=null;status.textContent='';clearInput();sync();
   }else if(name==='colorText'||name==='sideText'){
     config[name]=value==='on';sync();
   }else if(name==='voice'){
@@ -897,7 +959,7 @@ function nextBalloons(){
 }
 launch.addEventListener('click',e=>{
   if(!canPlay()||launch.disabled)return;
-  restoreFocus=e.detail===0;clearDrag();flying=true;sync();stage.classList.remove('arrive');
+  restoreFocus=e.detail===0;clearInput();flying=true;sync();stage.classList.remove('arrive');
   const two=config.count===2;
   flight.classList.toggle('duo',two);tracks[1].hidden=!two;
   for(let i=0;i<config.count;i++)tracks[i].style.setProperty('--fly-color',colors[slots[i].color].hex);
