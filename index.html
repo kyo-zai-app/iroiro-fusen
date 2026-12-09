@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; media-src data:">
 <meta name="theme-color" content="#f9f3e7">
-<title>いろいろ ふうせん v1.5.1</title>
+<title>いろいろ ふうせん v1.5.2</title>
 <style>
 :root{color-scheme:light;--ink:#49362c;--paper:#fffaf0;--edge:#e8dac8;--green:#365e48;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans CJK JP",sans-serif}
 *{box-sizing:border-box}
@@ -291,6 +291,13 @@ h1{font-size:clamp(22px,3.3vw,36px);margin:0;font-weight:800;letter-spacing:.07e
 }
 .shell:not(.show-color-text) .palette:is([data-size="1"],[data-size="2"],[data-size="3"]) .swatch .chip{--paint-inset:6px}
 .shell:not(.show-color-text) .palette:is([data-size="7"],[data-size="8"]) .swatch .chip{--paint-inset:13px}
+
+/* Native panning must not compete with play. Header and modal are siblings. */
+.shell > .stage, .shell > .dock, .shell > .flight-screen, .stage .balloon-button, .dock #launch {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 
 </style>
 </head>
@@ -963,6 +970,16 @@ function animate(now){
 }
 syncMotion();
 requestAnimationFrame(animate);
+
+// The original touch target stays fixed throughout a gesture. Prevent native
+// movement from the lesson and its margins, never taps or pointer events.
+// Keep native click synthesis on enabled balloon and launch buttons.
+function startsInTouchExemption(target) {
+  return target instanceof Element && !!target.closest('#shell > header, #settings, .balloon-button:not(:disabled), #launch:not(:disabled)');
+}
+document.addEventListener('touchmove', event => {
+  if (event.cancelable && !startsInTouchExemption(event.target)) event.preventDefault();
+}, {passive:false});
 </script>
 </body>
 </html>
