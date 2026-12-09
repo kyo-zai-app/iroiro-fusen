@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; media-src data:">
 <meta name="theme-color" content="#f9f3e7">
-<title>いろいろ ふうせん v1.5.2</title>
+<title>いろいろ ふうせん v1.5.3</title>
 <style>
 :root{color-scheme:light;--ink:#49362c;--paper:#fffaf0;--edge:#e8dac8;--green:#365e48;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans CJK JP",sans-serif}
 *{box-sizing:border-box}
@@ -543,7 +543,7 @@ try{
   }
 }catch{}
 let chosen=null,drag=null,flying=false,flightTimer=0,restoreFocus=false;
-let speech,player,effect,clips={},activeUtterance=null,voiceTicket=0;
+let speech,player,clips={},activeUtterance=null,voiceTicket=0;
 try{
   speech=window.speechSynthesis;
   if(speech)speech.getVoices();
@@ -551,16 +551,7 @@ try{
 try{
   clips=JSON.parse(byId('voice-pack').textContent);
   player=new window.Audio();player.preload='auto';
-  effect=new window.Audio(JSON.parse(byId('effect-pack').textContent));effect.preload='auto';
 }catch{}
-function playEffect(){
-  if(!config.effect||!effect)return;
-  try{
-    effect.currentTime=0;
-    const playing=effect.play();
-    if(playing&&playing.catch)playing.catch(()=>{});
-  }catch{}
-}
 function stopVoice(){
   ++voiceTicket;activeUtterance=null;soundNote.hidden=true;
   if(speech)try{speech.cancel()}catch{}
@@ -608,7 +599,7 @@ const buttons=colors.map((c,i)=>{
   b.addEventListener('lostpointercapture',cancel);
   b.addEventListener('click',e=>{
     // Native keyboard/assistive activation; pointer taps are handled exactly once on pointerup.
-    if(e.detail===0&&!drag&&canPlay()){playEffect();pick(i)}
+    if(e.detail===0&&!drag&&canPlay()){playGrabAudio(e,()=>canPlay()&&!drag);pick(i)}
   });
   return b;
 });
@@ -669,7 +660,7 @@ slots.forEach((s,i)=>s.button.addEventListener('click',()=>{
 function begin(e,b,i){
   if(!canPlay()||b.hidden||drag||e.button!==0||e.isPrimary===false)return;
   drag={id:e.pointerId,b,i,x:e.clientX,y:e.clientY,atX:e.clientX,atY:e.clientY,moved:false};
-  b.classList.add('grabbed');stage.classList.add('dragging');sync();playEffect();
+  b.classList.add('grabbed');stage.classList.add('dragging');sync();const grab=drag;playGrabAudio(e,()=>drag===grab&&!grab.moved);
   try{b.setPointerCapture(e.pointerId)}catch{}
 }
 function targetAt(x,y){
@@ -712,9 +703,6 @@ function end(e){
   if(!drag||e.pointerId!==drag.id)return;
   const d=drag,r=d.b.getBoundingClientRect(),x=e.clientX,y=e.clientY,wasDrag=isMoved(e,d);
   const index=wasDrag?targetAt(x,y):-1;
-  // Some touch browsers only grant initial audio activation on release.
-  // Retry then only if the initial attempt never started, not if it has ended.
-  if(e.pointerType==='touch'&&effect&&effect.paused&&!effect.ended&&effect.currentTime===0)playEffect();
   clearDrag();
   if(wasDrag){if(index!==-1)paint(index,d.i)}
   else if(x>=r.left-5&&x<=r.right+5&&y>=r.top-5&&y<=r.bottom+5)pick(d.i);
@@ -759,7 +747,7 @@ settings.addEventListener('change',e=>{
   }else if(name==='motion'){
     setMotion(value==='on');return;
   }else if(name==='effect'){
-    config.effect=value==='on';if(!config.effect&&effect)try{effect.pause()}catch{}
+    config.effect=value==='on';if(!config.effect)stopGrabAudio();else primeGrabAudio(e)
   }else return;
   saveConfig();
 });
@@ -980,6 +968,86 @@ function startsInTouchExemption(target) {
 document.addEventListener('touchmove', event => {
   if (event.cancelable && !startsInTouchExemption(event.target)) event.preventDefault();
 }, {passive:false});
+
+// Prepare the original PCM bytes once. No per-gesture file or media startup.
+let grabContext, grabBuffer, grabSource, grabRequest=0;
+const grabWakeDeadline=50; // only for eligible mouse/keyboard input, never a touch release
+function prepareGrabAudio(){
+  if(grabBuffer&&grabContext.state!=='closed')return true;
+  try{
+    const Context=window.AudioContext||window.webkitAudioContext;
+    if(!Context)return false;
+    const raw=atob(JSON.parse(byId('effect-pack').textContent).split(',')[1]);
+    const view=new DataView(Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer);
+    if(raw.slice(0,4)!=='RIFF'||raw.slice(8,12)!=='WAVE')return false;
+    let rate=0,data=0,size=0;
+    for(let p=12;p+8<=view.byteLength;){
+      const kind=raw.slice(p,p+4),n=view.getUint32(p+4,true);
+      const start=p+8;
+      if(start+n>view.byteLength)return false;
+      if(kind==='fmt '&&n>=16){
+        if(view.getUint16(start,true)!==1||view.getUint16(start+2,true)!==1||
+          view.getUint16(start+14,true)!==16)return false;
+        rate=view.getUint32(start+4,true);
+      }else if(kind==='data'){data=start;size=n}
+      p=start+n+(n&1);
+    }
+    if(!rate||!data||!size||(size&1))return false;
+    grabContext=new Context({latencyHint:'interactive'});
+    grabBuffer=grabContext.createBuffer(1,size/2,rate);
+    const samples=grabBuffer.getChannelData(0);
+    for(let i=0;i<samples.length;i++)samples[i]=view.getInt16(data+i*2,true)/32768;
+    return true;
+  }catch{return false}
+}
+function wakeGrabAudio(){
+  if(!config.effect||document.hidden||!prepareGrabAudio())return;
+  if(grabContext.state!=='running'){
+    try{return grabContext.resume()}catch{}
+  }
+}
+function stopGrabAudio(){
+  ++grabRequest;
+  const previous=grabSource;grabSource=null;
+  if(previous){try{previous.stop()}catch{}previous.disconnect()}
+}
+function playGrabAudio(event,stillGrabbing){
+  if(!config.effect||document.hidden||!prepareGrabAudio())return;
+  stopGrabAudio(); // Rapid grabs replace the last effect; do not layer copies.
+  const request=grabRequest,ctx=grabContext,begin=performance.now();
+  const start=()=>{
+    if(request!==grabRequest||!config.effect||document.hidden||ctx.state!=='running')return;
+    try{
+      const source=ctx.createBufferSource();
+      source.buffer=grabBuffer;
+      source.connect(ctx.destination);
+      source.onended=()=>{
+        if(grabSource===source)grabSource=null;
+        source.disconnect();
+      };
+      source.start();
+      grabSource=source;
+    }catch{}
+  };
+  if(ctx.state==='running'){start();return}
+  // iPad touch-down is not a guaranteed activation. Do not queue its sound.
+  // A real touch release can wake the engine silently for the next grab.
+  if(!event.isTrusted||!(event.pointerType==='mouse'||event.type==='click'))return;
+  const wake=wakeGrabAudio();
+  if(wake)wake.then(()=>{
+    if(performance.now()-begin<=grabWakeDeadline&&stillGrabbing())start();
+  },()=>{});
+}
+function primeGrabAudio(event){
+  if(!event.isTrusted||(event.type==='keydown'&&(event.key==='Escape'||event.metaKey||event.ctrlKey||event.altKey)))return;
+  const wake=wakeGrabAudio();
+  if(wake)wake.catch(()=>{});
+}
+if(config.effect)prepareGrabAudio();
+for(const type of ['pointerup','touchend','click','keydown']){
+  document.addEventListener(type,primeGrabAudio,{capture:true,passive:true});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGrabAudio()});
 </script>
 </body>
 </html>
