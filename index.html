@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; media-src data:">
 <meta name="theme-color" content="#f9f3e7">
-<title>いろいろ ふうせん v1.5.4</title>
+<title>いろいろ ふうせん v1.6</title>
 <style>
 :root{color-scheme:light;--ink:#49362c;--paper:#fffaf0;--edge:#e8dac8;--green:#365e48;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans CJK JP",sans-serif}
 *{box-sizing:border-box}
@@ -340,6 +340,17 @@ body.intro-page{overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.intro-choice{transition:none}}
 
+/* The long Japanese heading fits narrower screens without creating scroll. */
+#intro-title{font-size:clamp(21px,4.5vw,46px);letter-spacing:.01em}
+@media(max-height:445px){#intro-title{font-size:clamp(21px,min(5.2vw,8.5vh),36px)}}
+@media(max-width:365px){#intro-title{font-size:clamp(17px,5.6vw,21px)}}
+#settings .tap-order-options{grid-template-columns:1fr;gap:5px}
+#settings .tap-order-options label span{font-size:clamp(12px,2.8vw,15px);white-space:nowrap;padding-inline:4px}
+.picked-finish{opacity:0;transition:opacity .13s ease-out}
+.balloon-slot.is-picked .picked-finish{opacity:1}
+.lesson-still .picked-finish{transition:none}
+@media(prefers-reduced-motion:reduce){.picked-finish{transition:none}}
+
 </style>
 </head>
 <body class="intro-page">
@@ -383,6 +394,12 @@ body.intro-page{overflow:hidden}
 <use href="#shape-0" fill="url(#volume-0)" class="clear-film"/>
 <path d="M189 68q22 23 27 52q4 30-14 56M47 159q9 34 39 57" fill="none" stroke="#694738" stroke-opacity=".12" stroke-linecap="round" stroke-dasharray="1.2 3.3" stroke-width="2.2"/>
 <path d="M61 103c8-27 25-44 51-49" fill="none" stroke="#fff" stroke-opacity=".53" stroke-width="10" stroke-linecap="round"/><path d="M57 120v5" fill="none" stroke="#fff" stroke-opacity=".41" stroke-width="6" stroke-linecap="round"/>
+<g class="picked-finish" aria-hidden="true" fill="none" pointer-events="none">
+ <use href="#shape-0" stroke="#ffefb8" stroke-width="16" stroke-linejoin="round"/>
+ <use href="#shape-0" stroke="#945533" stroke-width="6.5" stroke-linejoin="round"/>
+ <path d="M49 101c4-24 19-42 40-53" stroke="#fff9e1" stroke-width="8" stroke-linecap="round" opacity=".78"/>
+ <path d="M46 113l-.4 4M211 116c2 32-9 65-28 85" stroke="#fff3cf" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+</g>
 </g>
 </svg></button><svg class="drop-zone" viewBox="0 0 260 298" aria-hidden="true" focusable="false"><ellipse cx="130" cy="132" rx="138" ry="137"/></svg><div class="caption" hidden><span class="side-label" hidden>ひだり</span><span class="color-label" hidden></span></div></div><div class="balloon-slot" data-slot="1" hidden><button type="button" class="balloon-button" aria-label="みぎの ふうせん" disabled><svg class="balloon" viewBox="0 0 260 298" focusable="false" aria-hidden="true">
 <defs><radialGradient id="volume-1" cx="35%" cy="27%" r="74%"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".69" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#382136" stop-opacity=".23"/></radialGradient><path id="shape-1" d="M130 16c65 0 107 46 107 105 0 53-43 103-96 126-7 3-15 3-22 0C66 224 23 174 23 121 23 62 65 16 130 16Z"/></defs>
@@ -394,6 +411,12 @@ body.intro-page{overflow:hidden}
 <use href="#shape-1" fill="url(#volume-1)" class="clear-film"/>
 <path d="M189 68q22 23 27 52q4 30-14 56M47 159q9 34 39 57" fill="none" stroke="#694738" stroke-opacity=".12" stroke-linecap="round" stroke-dasharray="1.2 3.3" stroke-width="2.2"/>
 <path d="M61 103c8-27 25-44 51-49" fill="none" stroke="#fff" stroke-opacity=".53" stroke-width="10" stroke-linecap="round"/><path d="M57 120v5" fill="none" stroke="#fff" stroke-opacity=".41" stroke-width="6" stroke-linecap="round"/>
+<g class="picked-finish" aria-hidden="true" fill="none" pointer-events="none">
+ <use href="#shape-1" stroke="#ffefb8" stroke-width="16" stroke-linejoin="round"/>
+ <use href="#shape-1" stroke="#945533" stroke-width="6.5" stroke-linejoin="round"/>
+ <path d="M49 101c4-24 19-42 40-53" stroke="#fff9e1" stroke-width="8" stroke-linecap="round" opacity=".78"/>
+ <path d="M46 113l-.4 4M211 116c2 32-9 65-28 85" stroke="#fff3cf" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+</g>
 </g>
 </svg></button><svg class="drop-zone" viewBox="0 0 260 298" aria-hidden="true" focusable="false"><ellipse cx="130" cy="132" rx="138" ry="137"/></svg><div class="caption" hidden><span class="side-label" hidden>みぎ</span><span class="color-label" hidden></span></div></div></div>
 <div id="status" class="sr" role="status" aria-live="polite"></div>
@@ -497,6 +520,13 @@ body.intro-page{overflow:hidden}
 <div class="settings-head"><h2 id="settings-title">せってい</h2></div>
 <div class="settings-scroll">
 <div class="setting-row" role="group" aria-labelledby="setting-count"><div class="setting-name"><span id="setting-count">ふうせんの 数</span></div><div class="setting-options"><label><input type="radio" name="count" value="1" checked><span>1つ</span></label><label><input type="radio" name="count" value="2"><span>2つ</span></label></div></div>
+<div class="setting-row setting-tap-order" role="group" aria-labelledby="setting-tap-order" aria-describedby="tap-order-help">
+ <div class="setting-name"><span id="setting-tap-order">タップで ぬる じゅんばん</span><small id="tap-order-help">ふうせんが 2つのとき</small></div>
+ <div class="setting-options tap-order-options">
+  <label><input type="radio" name="tapOrder" value="color" checked><span>色を先に選ぶ</span></label>
+  <label><input type="radio" name="tapOrder" value="balloon"><span>風船を先に選ぶ</span></label>
+ </div>
+</div>
 <div class="setting-row setting-palette" role="group" aria-labelledby="setting-palette">
 <div class="setting-name"><span id="setting-palette">パレットの 色</span></div>
 <button type="button" id="palette-edit-open" class="edit-open"><span id="palette-count">6色</span><span>えらぶ</span></button>
@@ -566,7 +596,7 @@ body.intro-page{overflow:hidden}
 </svg>
 <div class="intro-content">
  <div class="intro-brand">いろいろ ふうせん</div>
- <h1 id="intro-title">ふうせんは いくつ？</h1>
+ <h1 id="intro-title">いくつの ふうせんで あそぶ？</h1>
  <div class="intro-grid">
   <button type="button" class="intro-choice" data-count="1" aria-label="ふうせん ひとつ">
    <svg class="intro-art" viewBox="0 0 282 153" aria-hidden="true" focusable="false"><use href="#introBalloon" x="85" y="3" width="112" height="145"/></svg>
@@ -617,13 +647,14 @@ function normalizePalette(value){
   const a=[...new Set(value.filter(i=>Number.isInteger(i)&&i>=0&&i<colors.length))].sort((a,b)=>a-b);
   return a.length?a.slice(0,8):[...standardPalette];
 }
-const config={palette:[...standardPalette],count:1,effect:true,voice:true,motion:null,colorText:false,sideText:false};
+const config={palette:[...standardPalette],count:1,tapOrder:'color',effect:true,voice:true,motion:null,colorText:false,sideText:false};
 function movingInLesson(){return config.motion??!reduced.matches}
 try{
   const p=JSON.parse(window.localStorage.getItem(configKey));
   if(p){
     config.palette=normalizePalette(p.palette);
     if(p.count===2)config.count=2;
+    if(p.tapOrder==='balloon')config.tapOrder='balloon';
     if(typeof p.effect==='boolean')config.effect=p.effect;
     if(typeof p.voice==='boolean')config.voice=p.voice;
     if(typeof p.motion==='boolean')config.motion=p.motion;
@@ -631,7 +662,7 @@ try{
     if(typeof p.sideText==='boolean')config.sideText=p.sideText;
   }
 }catch{}
-let chosen=null,drag=null,flying=false,flightTimer=0,restoreFocus=false;
+let chosen=null,selectedBalloon=null,drag=null,flying=false,flightTimer=0,restoreFocus=false;
 let speech,player,clips={},activeUtterance=null,voiceTicket=0;
 try{
   speech=window.speechSynthesis;
@@ -693,23 +724,27 @@ const buttons=colors.map((c,i)=>{
   return b;
 });
 const canPlay=()=>!flying&&!settings.open&&!shell.classList.contains('opening');
+const balloonFirst=()=>config.count===2&&config.tapOrder==='balloon';
 function sync(){
-  const two=config.count===2;
+  const two=config.count===2, first=balloonFirst();
   stage.classList.toggle('duo',two);shell.classList.toggle('show-color-text',config.colorText);
   slots[1].el.hidden=!two;
   const n=config.palette.length;
   palette.dataset.size=n;
   palette.style.setProperty('--columns',n);
   palette.style.setProperty('--narrow-columns',Math.min(n,4));
-  buttons.forEach((b,i)=>{b.hidden=!config.palette.includes(i);b.disabled=flying||b.hidden;b.setAttribute('aria-pressed',String(i===chosen))});
+  buttons.forEach((b,i)=>{b.hidden=!config.palette.includes(i);b.disabled=flying||b.hidden;b.setAttribute('aria-pressed',String(!first&&i===chosen))});
   slots.forEach((s,i)=>{
     const colorShown=config.colorText&&s.color!==null,sideShown=two&&config.sideText;
     s.name.hidden=!colorShown;s.side.hidden=!sideShown;s.caption.hidden=!colorShown&&!sideShown;
     s.caption.classList.toggle('both',colorShown&&sideShown);
     s.el.classList.toggle('colored',s.color!==null);
-    s.button.disabled=!two||flying||chosen===null;
-    s.el.classList.toggle('ready',two&&chosen!==null&&!drag&&!flying);
-    s.button.setAttribute('aria-label',sides[i]+'の ふうせん'+(s.color===null?'（いろなし）':'（'+colors[s.color].name+'）')+(two&&chosen!==null?'に '+colors[chosen].name+'を つける':''));
+    const picked=first&&selectedBalloon===i;
+    s.button.disabled=!two||flying||(!first&&chosen===null);
+    s.el.classList.toggle('ready',!first&&two&&chosen!==null&&!drag&&!flying);
+    s.el.classList.toggle('is-picked',picked);
+    if(first)s.button.setAttribute('aria-pressed',String(picked));else s.button.removeAttribute('aria-pressed');
+    s.button.setAttribute('aria-label',sides[i]+'の ふうせん'+(s.color===null?'（いろなし）':'（'+colors[s.color].name+'）')+(!first&&two&&chosen!==null?'に '+colors[chosen].name+'を つける':''));
   });
   const wasLocked=launch.disabled;
   launch.disabled=flying||slots.slice(0,config.count).some(s=>s.color===null);
@@ -719,13 +754,17 @@ function sync(){
 launch.addEventListener('animationend',e=>{if(e.animationName==='mini-release')launch.classList.remove('just-ready')});
 function pick(i){
   if(!canPlay()||!config.palette.includes(i))return;
+  if(balloonFirst()){
+    if(selectedBalloon!==null)paint(selectedBalloon,i);
+    return;
+  }
   chosen=i;
   if(config.count===1)paint(0,i);
   else {sync();status.textContent=colors[i].name+'。いろを つける ふうせんを えらぼう';}
 }
 function paint(index,i){
   if(!canPlay()||!config.palette.includes(i)||index<0||index>=config.count)return;
-  const s=slots[index],c=colors[i];chosen=i;s.color=i;s.hit=performance.now();
+  const s=slots[index],c=colors[i];if(!balloonFirst())chosen=i;s.color=i;s.hit=performance.now();
   s.skin.style.setProperty('--color',c.hex);
   s.caption.style.setProperty('--chosen',c.hex);s.name.textContent=c.name;
   status.textContent=config.count===1?c.name:sides[index]+'の ふうせん：'+c.name;
@@ -739,12 +778,18 @@ function clearSlot(s){
   s.skin.style.removeProperty('--color');s.name.textContent='';
 }
 function resetBalloons(){
-  chosen=null;status.textContent='';
+  chosen=null;selectedBalloon=null;status.textContent='';
   slots.forEach(clearSlot);
   sync();
 }
 slots.forEach((s,i)=>s.button.addEventListener('click',()=>{
-  if(canPlay()&&chosen!==null&&!drag)paint(i,chosen);
+  if(!canPlay()||drag||config.count!==2)return;
+  if(balloonFirst()){
+    if(selectedBalloon===i)return;
+    selectedBalloon=i;
+    status.textContent=sides[i]+'の ふうせんを えらんだよ';
+    sync();
+  }else if(chosen!==null)paint(i,chosen);
 }));
 function begin(e,b,i){
   if(!canPlay()||b.hidden||drag||e.button!==0||e.isPrimary===false)return;
@@ -804,7 +849,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearDrag()
 function syncSettings(){
   byId('palette-count').textContent=config.palette.length+'色';
   for(const radio of settings.querySelectorAll('input[type="radio"]')){
-    radio.checked=radio.name==='count'?Number(radio.value)===config.count:(radio.value==='on')===(radio.name==='motion'?movingInLesson():config[radio.name]);
+    radio.checked=radio.name==='count'?Number(radio.value)===config.count:radio.name==='tapOrder'?radio.value===config.tapOrder:(radio.value==='on')===(radio.name==='motion'?movingInLesson():config[radio.name]);
   }
 }
 settingsOpen.addEventListener('click',()=>{
@@ -829,6 +874,9 @@ settings.addEventListener('change',e=>{
   if(name==='count'){
     if(!['1','2'].includes(value)||Number(value)===config.count)return;
     config.count=Number(value);clearDrag();stopVoice();resetBalloons();
+  }else if(name==='tapOrder'){
+    if(!['color','balloon'].includes(value)||config.tapOrder===value)return;
+    config.tapOrder=value;chosen=null;selectedBalloon=null;status.textContent='';clearDrag();sync();
   }else if(name==='colorText'||name==='sideText'){
     config[name]=value==='on';sync();
   }else if(name==='voice'){
