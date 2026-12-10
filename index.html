@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; media-src data:">
 <meta name="theme-color" content="#f9f3e7">
-<title>いろいろ ふうせん v1.7.1</title>
+<title>いろいろ ふうせん v1.7.2</title>
 <style>
 :root{color-scheme:light;--ink:#49362c;--paper:#fffaf0;--edge:#e8dac8;--green:#365e48;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans CJK JP",sans-serif}
 *{box-sizing:border-box}
@@ -439,6 +439,22 @@ body.intro-page{overflow:hidden}
  .add-balloon svg{grid-row:1/3}
  .add-balloon small{grid-column:2;justify-self:center;padding:1px 3px}
 }
+/* v1.7.2: deliberately quiet header action; a separate, explicit confirmation. */
+.home-open{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;border:1px solid #dfcfb8;border-radius:50%;background:#fff9ed;color:#735640;cursor:pointer;touch-action:manipulation}
+.home-open:hover,.home-open:active{background:#f4e5cd}
+.home-open:disabled{cursor:default;opacity:.5}
+.home-open:focus-visible,#home-confirm button:focus-visible{outline:3px solid #735640;outline-offset:2px}
+#home-confirm{box-sizing:border-box;width:min(calc(100% - 32px),440px);max-height:calc(100% - 24px);overflow:auto;padding:clamp(16px,4vw,28px);border:1px solid #d8bfa1;border-radius:22px;background:#fff8e9;color:var(--ink);box-shadow:0 18px 45px #49362c43;text-align:center;touch-action:manipulation}
+#home-confirm::backdrop{background:#4d423463}
+#home-question{font-size:clamp(20px,4.6vw,26px);margin:0 0 10px;line-height:1.35;letter-spacing:.02em}
+#home-note{font-size:clamp(13px,3.5vw,16px);line-height:1.5;margin:0 0 20px;color:#735640}
+.home-answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.home-answers button{font:inherit;font-size:20px;font-weight:750;min-height:52px;border:1px solid #cdb99b;border-radius:12px;background:#f2e7d5;color:#634830;cursor:pointer;touch-action:manipulation}
+#home-yes{background:#e0ebd8;border-color:#9bb18b;color:#38513b}
+.home-answers button:active{transform:translateY(1px)}
+@media(max-width:410px) and (orientation:portrait){.home-open{flex-basis:32px;width:32px;height:32px}.home-open svg{width:17px;height:17px}}
+/* Keep the title on one line after adding the small icon on narrow phones. */
+@media(max-width:410px) and (orientation:portrait){.shell>header{gap:6px}.shell>header h1{font-size:clamp(14px,4.35vw,18px);letter-spacing:.025em;white-space:nowrap}.shell>header .logo{width:27px;height:27px}}
 
 </style>
 </head>
@@ -449,6 +465,8 @@ body.intro-page{overflow:hidden}
 <h1>いろいろ ふうせん</h1>
 <button type="button" id="settings-open" class="settings-open" aria-haspopup="dialog">
 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.8" fill="#fff9ed"/><circle cx="15" cy="17" r="2.8" fill="#fff9ed"/></svg>せってい</button>
+<button type="button" id="home-open" class="home-open" aria-label="モードえらびに もどる" aria-haspopup="dialog" title="モードえらびに もどる">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11 12 3l9 8M5.5 10v10h4.3v-6.5h4.4V20h4.3V10"/></svg></button>
 </header>
 <section class="stage" id="stage" aria-label="ふうせんの広場">
 <svg class="landscape" viewBox="0 0 1160 530" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -657,6 +675,14 @@ body.intro-page{overflow:hidden}
  </div>
 </div>
 </dialog>
+<dialog id="home-confirm" aria-labelledby="home-question" aria-describedby="home-note">
+ <h2 id="home-question">モードえらびに もどる？</h2>
+ <p id="home-note">いまの ふうせんは リセットされるよ</p>
+ <div class="home-answers">
+  <button type="button" id="home-no" autofocus>いいえ</button>
+  <button type="button" id="home-yes">はい</button>
+ </div>
+</dialog>
 <section id="intro" class="intro" aria-labelledby="intro-title">
 <svg class="intro-land" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
  <defs>
@@ -737,6 +763,7 @@ const colors=[
 ];
 const stage=byId('stage'), palette=byId('palette'), launch=byId('launch'), ghost=byId('ghost');
 const shell=byId('shell'), flight=byId('flight'), settings=byId('settings'), settingsOpen=byId('settings-open');
+const homeOpen=byId('home-open'),homeConfirm=byId('home-confirm');
 const status=byId('status'),soundNote=byId('sound-note');
 const tracks=[byId('flight-track'),byId('flight-track-2')];
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -832,7 +859,7 @@ const buttons=colors.map((c,i)=>{
   });
   return b;
 });
-const canPlay=()=>!flying&&!settings.open&&!shell.classList.contains('opening');
+const canPlay=()=>!flying&&!settings.open&&!homeConfirm.open&&!shell.classList.contains('opening');
 const balloonFirst=()=>config.tapEnabled&&moreThanOne()&&config.tapOrder==='balloon';
 const tapOnly=()=>config.tapEnabled&&!config.dragEnabled;
 const directTouch=e=>e.pointerType==='touch'||e.pointerType==='pen';
@@ -841,6 +868,7 @@ function travelExceeded(e,gesture){
   return over(e)||(typeof e.getCoalescedEvents==='function'&&e.getCoalescedEvents().some(over));
 }
 function sync(){
+  homeOpen.disabled=flying;
   const two=!manyMode&&config.count===2, first=balloonFirst(), multi=moreThanOne();
   stage.classList.toggle('duo',two);shell.classList.toggle('show-color-text',config.colorText);
   slots[1].el.hidden=!two;
@@ -1524,7 +1552,7 @@ requestAnimationFrame(animate);
 // movement from the lesson and its margins, never taps or pointer events.
 // Keep native click synthesis on enabled balloon and launch buttons.
 function startsInTouchExemption(target) {
-  return target instanceof Element && !!target.closest('#shell > header, #settings, .balloon-button:not(:disabled), #launch:not(:disabled), .intro-choice, #add-balloon');
+  return target instanceof Element && !!target.closest('#shell > header, #settings, #home-confirm, .balloon-button:not(:disabled), #launch:not(:disabled), .intro-choice, #add-balloon');
 }
 document.addEventListener('touchmove', event => {
   if (event.cancelable && !startsInTouchExemption(event.target)) event.preventDefault();
@@ -1615,22 +1643,24 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGrabAud
 // Keep the stage out of reach until the engine resumes or a short deadline
 // expires. An unavailable audio device must never lock the lesson.
 const intro=byId('intro'), introChoices=[...intro.querySelectorAll('.intro-choice')];
-let introPending=false;
+let introPending=false,introAttempt=0;
 for(const card of introChoices)card.addEventListener('click',event=>{
   if(intro.hidden||introPending)return;
   introPending=true;
+  const attempt=++introAttempt;
   card.classList.add('picked');
   const moveFocus=event.detail===0&&event.isTrusted;
   const isMany=card.dataset.count==='many';
   const count=Number(card.dataset.count);
   let timeout=0;
   function enter(){
-    if(intro.hidden)return;
+    if(intro.hidden||!introPending||attempt!==introAttempt)return;
     clearTimeout(timeout);
     if(!isMany)config.count=count;
     setMany(isMany);
     shell.classList.remove('opening');document.body.classList.remove('intro-page');
-    intro.hidden=true;
+    intro.hidden=true;introPending=false;
+    introChoices.forEach(choice=>choice.classList.remove('picked'));
     syncSettings();resetBalloons();saveConfig();
     if(moveFocus){
       const title=shell.querySelector('header h1');
@@ -1644,6 +1674,38 @@ for(const card of introChoices)card.addEventListener('click',event=>{
     timeout=setTimeout(enter,180);
     Promise.resolve(wake).then(enter,enter);
   }else enter();
+});
+// Only an explicit Yes can discard the current play session. Keep the audio
+// context, teacher preferences and the original intro scene alive in this page.
+const homeNo=byId('home-no'),homeYes=byId('home-yes');
+function dismissHome(){
+  if(!homeConfirm.open)return;
+  homeConfirm.close('no');
+  homeOpen.focus({preventScroll:true});
+}
+homeOpen.addEventListener('click',()=>{
+  if(!canPlay()||homeOpen.disabled)return;
+  clearInput();
+  homeConfirm.showModal();
+  homeNo.focus({preventScroll:true});
+});
+homeNo.addEventListener('click',dismissHome);
+homeConfirm.addEventListener('cancel',event=>{
+  event.preventDefault();dismissHome();
+});
+homeYes.addEventListener('click',()=>{
+  if(!homeConfirm.open||flying)return;
+  clearInput();stopVoice();stopGrabAudio();stopAddNote();
+  // Hide play before discarding its contents. No navigation or audio recreation.
+  shell.classList.add('opening');document.body.classList.add('intro-page');
+  introPending=false;++introAttempt;
+  introChoices.forEach(card=>card.classList.remove('picked'));
+  intro.hidden=false;
+  chosen=null;selectedBalloon=null;status.textContent='';
+  slots.forEach(clearSlot);clearMany();
+  stage.classList.remove('arrive');launch.classList.remove('just-ready');
+  homeConfirm.close('yes');
+  const title=byId('intro-title');title.tabIndex=-1;title.focus({preventScroll:true});
 });
 </script>
 </body>
