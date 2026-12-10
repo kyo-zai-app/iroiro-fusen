@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; media-src data:">
 <meta name="theme-color" content="#f9f3e7">
-<title>いろいろ ふうせん v1.7</title>
+<title>いろいろ ふうせん v1.7.1</title>
 <style>
 :root{color-scheme:light;--ink:#49362c;--paper:#fffaf0;--edge:#e8dac8;--green:#365e48;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans CJK JP",sans-serif}
 *{box-sizing:border-box}
@@ -400,7 +400,7 @@ body.intro-page{overflow:hidden}
 }
 #many-field,#many-flight{position:absolute;inset:0}
 #many-flight{pointer-events:none}
-.many-slot{position:absolute;top:0;left:0;transform:translate3d(var(--x),var(--y),0);width:var(--size);height:var(--size);transition:transform .255s cubic-bezier(.18,.67,.37,1),width .255s,height .255s}
+.many-slot{position:absolute;top:0;left:0;transform:translate3d(var(--x),var(--y),0);width:var(--size);height:var(--size);transition:transform .32s cubic-bezier(.18,.66,.27,1),width .32s,height .32s}
 .lesson-still .many-slot{transition:none}
 .many-slot .balloon-button{
  inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;transform:none;
@@ -410,9 +410,9 @@ body.intro-page{overflow:hidden}
  position:absolute;inset:-3% 0 auto;width:100%;height:auto;aspect-ratio:260/318;
  filter:none;transform-origin:50% 48%
 }
-.many-slot .many-bob{display:block;width:100%;height:100%;transform:rotate(var(--lean));animation:many-hover var(--period) ease-in-out var(--phase) infinite}
-.many-slot .many-sprite{display:block;width:100%;height:100%;transform-origin:center 55%}
-.many-slot.new .many-sprite{animation:many-puff .41s cubic-bezier(.2,.6,.4,1) both}
+.many-slot .many-bob{display:block;width:100%;height:100%;transform:none}
+.many-slot .many-sprite{display:block;width:100%;height:100%;transform-origin:50% 78%}
+.many-slot.new .many-sprite{animation:many-puff .49s cubic-bezier(.21,.68,.28,1) both}
 .many-slot.feedback .many-sprite{animation:many-press .42s ease-out both}
 .many-slot .caption{inset:auto auto -1% 50%; min-width:0;min-height:0;font-size:clamp(9px,calc(var(--size) * .13),19px);padding:1px 4px;line-height:1.12;letter-spacing:0;max-width:105%;overflow:hidden}
 .many-slot .caption[hidden]{display:none}
@@ -426,8 +426,10 @@ body.intro-page{overflow:hidden}
 .many-flyer .skin{fill:var(--color)}
 .many-flyer.unpainted .skin{fill:#eef8f6;fill-opacity:.17;stroke:#5d7769;stroke-opacity:.9}
 .many-flyer.unpainted .clear-film{opacity:.36}
-@keyframes many-hover{0%,100%{transform:translateY(-2%) rotate(calc(var(--lean) - 1.7deg))}52%{transform:translateY(1.4%) rotate(calc(var(--lean) + 1.8deg))}}
-@keyframes many-puff{0%{transform:translateY(17%) scale(.3,.22)}67%{transform:translateY(-2%) scale(1.06,1.08)}100%{transform:none}}
+@keyframes many-puff{
+ 0%{transform:scale(.075,.12)}19%{transform:scale(.28,.48)}53%{transform:scale(1.09,1.14)}
+ 74%{transform:scale(.97,.96)}100%{transform:none}
+}
 @keyframes many-press{0%,100%{transform:none}24%{transform:scale(1.08,.88)}58%{transform:translateY(-5%) scale(.94,1.08)}}
 
 #classic-count-row[hidden]{display:none!important}
@@ -1109,7 +1111,7 @@ function clearMany(){
 function manyMarkup(fly=false){
  const rope=fly?'M130 259C105 268 96 282 69 288S41 297 26 305':'M130 259C115 269 145 276 136 292C133 299 133 303 135 309';
  return `<svg ${fly?'':'class="balloon"'} viewBox="0 0 260 318" focusable="false" aria-hidden="true">
- <path d="${rope}" fill="none" stroke="#80684e" stroke-width="3.9" stroke-linecap="round"/>
+ <path class="many-rope" d="${rope}" fill="none" stroke="#80684e" stroke-width="3.9" stroke-linecap="round"/>
  <use href="#shape-0" class="target-ring" fill="none"/>
  <path d="M128 243h4l10 16q-12 5-24 0Z" class="skin" stroke="#59463c" stroke-opacity=".57" stroke-width="4"/>
  <use href="#shape-0" class="skin" stroke="#59463c" stroke-opacity=".63" stroke-width="4"/>
@@ -1123,15 +1125,13 @@ function spawnMany(celebrate=false){
  el.className='many-slot balloon-slot';el.dataset.slot=i;el.dataset.manySlot='';
  el.innerHTML='<button class="balloon-button" type="button"><span class="many-bob"><span class="many-sprite">'+manyMarkup()+'</span></span></button><span class="many-zone" aria-hidden="true"></span><div class="caption" hidden><span class="side-label" hidden></span><span class="color-label" hidden></span></div>';
  const get=sel=>el.querySelector(sel);
- const slot={el,button:get('button'),skin:get('.balloon'),zone:get('.many-zone'),caption:get('.caption'),
+ const slot={el,button:get('button'),skin:get('.balloon'),zone:get('.many-zone'),bob:get('.many-bob'),rope:get('.many-rope'),caption:get('.caption'),
    side:get('.side-label'),name:get('.color-label'),color:null,hit:-Infinity,timer:0,point:null};
- el.style.setProperty('--lean',((seed(i,6)-.5)*12).toFixed(1)+'deg');
- el.style.setProperty('--period',(3.3+seed(i,7)*3).toFixed(2)+'s');
- el.style.setProperty('--phase',(-seed(i,8)*4).toFixed(2)+'s');
+ slot.wind={phase:seed(i,7)*6.283,period:2.85+seed(i,8)*2.45,x:.055+seed(i,6)*.037,y:.075+seed(i,9)*.049,tilt:4+seed(i,10)*5};
  bindSlot(slot,i);manySlots.push(slot);manyField.append(el);
- if(celebrate){el.classList.add('new');setTimeout(()=>el.classList.remove('new'),440)}
+ if(celebrate){el.classList.add('new');setTimeout(()=>el.classList.remove('new'),510)}
 }
-function layoutMany(){
+function layoutMany(birth=false){
  if(!manyMode||!manySlots.length||!manyField.clientWidth)return;
  const W=manyField.clientWidth,H=manyField.clientHeight,n=manySlots.length;
  const pad=6,w=W-2*pad,h=H-2*pad;
@@ -1171,8 +1171,17 @@ function layoutMany(){
    s.el.style.setProperty('--y',(p.y-p.size*.5).toFixed(2)+'px');
    s.el.style.setProperty('--size',p.size.toFixed(2)+'px');
  }
+ if(birth===true){
+   const newborn=manySlots.at(-1),now=performance.now();
+   for(let j=0;j<n-1;j++){
+     const s=manySlots[j],p=s.point, dx=p.x-newborn.point.x,dy=p.y-newborn.point.y;
+     const dist=Math.hypot(dx,dy);
+     if(dist<sz*2.35&&dist>0)
+       s.ripple={at:now+30+dist*.32,x:dx/dist,y:dy/dist,decay:1-dist/(sz*2.65)};
+   }
+ }
 }
-new ResizeObserver(layoutMany).observe(stage);
+new ResizeObserver(()=>layoutMany()).observe(stage);
 function syncMany(){
  if(!manyMode)return;
  const n=manySlots.length,max=config.manyMax;
@@ -1199,7 +1208,7 @@ function cueAdd(i){
 }
 function addOne(){
  if(!manyMode||!canPlay()||manySlots.length>=config.manyMax)return;
- spawnMany(true);layoutMany();sync();cueAdd(manySlots.length);
+ spawnMany(true);layoutMany(true);drawManyIdle(performance.now());sync();cueAdd(manySlots.length);
  status.textContent='ふうせん '+manySlots.length+'こ';
 }
 addButton.addEventListener('click',addOne);
@@ -1215,32 +1224,74 @@ function nearestMany(x,y){
  }
  return index;
 }
+const twoPi=2*Math.PI, fixed=(n)=>Math.round(n*100)/100;
+let idleLast=-Infinity,idleWasMoving=true;
+function bendManyRope(el,a,t,flightRope){
+ const q=Math.sin(a), lag=Math.sin(a-.74), tail=Math.sin(a-1.13);
+ const mid=flightRope?70:134,end=flightRope?24:134;
+ el.setAttribute('d',`M130 259C${fixed(126+q*8*t)} 270 ${fixed(mid+lag*22*t)} 276 ${fixed(mid+lag*20*t)} 288S${fixed(end+tail*24*t+5)} 301 ${fixed(end+tail*28*t)} ${fixed(307+q*5*t)}`);
+}
+function drawManyIdle(now){
+ const moving=movingInLesson();
+ if(!moving&&!idleWasMoving)return;
+ // Budget the two SVG/transform writes per balloon; there are no geometry reads here.
+ if(moving&&idleWasMoving&&now-idleLast<26)return;
+ idleLast=now;idleWasMoving=moving;
+ const damp=drag?.moved ? .66 : 1;
+ for(const s of manySlots){
+   if(!s.point)continue;
+   if(!moving){s.bob.style.transform='none';bendManyRope(s.rope,0,0,false);continue}
+   const m=s.wind, a=twoPi*now/1000/m.period+m.phase,w=s.point.size;
+   let x=Math.sin(a*.79+.42)*m.x*w*damp,y=(Math.sin(a)+.21*Math.sin(1.64*a))*m.y*w*damp;
+   let r=Math.sin(a-.54)*m.tilt*damp;
+   if(s.ripple){
+     const t=(now-s.ripple.at)/1000;
+     if(t>=0&&t<.59){
+       const force=Math.sin(t*18)*Math.exp(-t*6.4)*w*.15*s.ripple.decay;
+       x+=force*s.ripple.x;y+=force*s.ripple.y;r+=force*.42*s.ripple.x;
+     }else if(t>=.59)s.ripple=null;
+   }
+   s.bob.style.transform=`translate3d(${fixed(x)}px,${fixed(y)}px,0) rotate(${fixed(r)}deg)`;
+   bendManyRope(s.rope,a,1,false);
+ }
+}
 function beginManyFlight(){
  tracks.forEach(t=>t.hidden=true);flight.classList.remove('duo');
  manySky.hidden=false;
  const W=flight.clientWidth,H=flight.clientHeight,count=manySlots.length,rich=movingInLesson();
- const layers=count<4?count:count<10?3:count<19?4:5;
- const showNow=count>9?Math.round(count*.45):count;
- const length=count<=2?2740:count<=9?3110:3950;
- const snapshot=manySlots.map(s=>s.color);
+ const snapshot=manySlots.map(s=>s.color), crowd=count>=8;
+ const frontOrder=count>=12?[3,9,16,count-3]:count>=5?[2,count-2]:count===1?[0]:[1];
  const flyers=snapshot.map((color,i)=>{
+   const close=frontOrder.includes(i);
+   const depth=close?.86+seed(i,3)*.14:.06+seed(i,3)*.71;
    const el=document.createElement('div');
    el.className='many-flyer'+(color===null?' unpainted':'');el.dataset.index=i;el.dataset.color=color??'clear';
    el.innerHTML=manyMarkup(true);
+   const rope=el.querySelector('.many-rope');
    if(color!==null)el.style.setProperty('--color',colors[color].hex);
-   const lane=(i%layers)/(layers-1||1),depth=layers===1?.65:.22+.78*lane;
-   const maxSize=count<=2?Math.min(224,H*.40,W*.31):Math.min(184,H*.29,W*.235);
-   const jumbo=count>=10&&i%9===4?1.16:1;
-   const w=maxSize*(.51+.49*depth)*(.88+seed(i,4)*.24)*jumbo;
-   const y=H*(layers===1?.36:.15+.54*lane)+(seed(i,2)-.5)*H*.067;
-   const x=i<showNow?W*(.055+.62*(i+.5)/showNow)+(seed(i,5)-.5)*W*.09:-w*.80-W*(.022+.71*(i-showNow)/(count-showNow||1));
-   const end=W+w*1.25;
-   const ms=length*(.64+.35*(i/Math.max(1,count-1)))*(.97+.03*seed(i,8));
+   const far=Math.min(H*.11,W*.105), near=Math.min(H*(crowd?.48:.39),W*.32);
+   const w=(far+(near-far)*depth**1.47)*(.88+.24*seed(i,4));
+   // No row number: each altitude, start and gust is independently seeded.
+   const y=H*(.14+.49*seed(i,2)+.16*depth);
+   const visible=crowd?Math.ceil(count*.40):count;
+   const x=i<visible?W*(.05+.48*(i+.2)/visible+(seed(i,5)-.5)*.16)
+                    :-w*.83-W*(.02+.82*((i-visible)+seed(i,5))/(count-visible||1));
+   const end=W+1.1*w;
+   const speed=W*(.30+.16*depth+.096*seed(i,9));
+   const ms=(end-x)/speed*1000;
+   const phase=seed(i,7)*twoPi;
+   const swell=(.046+.068*seed(i,10)+.04*depth)*H;
    el.style.width=w.toFixed(2)+'px';el.style.zIndex=String(Math.round(depth*100));
    manySky.append(el);
-   return {el,x,y,w,end,ms,depth,phase:seed(i,7)*2*Math.PI};
+   return {el,rope,x,y,w,end,ms,depth,phase,swell,period:1.02+1.19*seed(i,12),rise:H*(.021+.083*seed(i,13)),roll:7+12*seed(i,14),gust:seed(i,15)};
  });
- manyRide={flyers,length,start:performance.now(),rich,snapshot,finished:false};
+ // Compress the whole schedule, not each travel time individually.
+ // This preserves the spread at the tail instead of making a row hit the same cap.
+ const maxRaw=Math.max(...flyers.map(f=>f.ms));
+ const speedScale=Math.min(1,(crowd?4120:3220)/maxRaw);
+ for(const f of flyers)f.ms=count<=2?Math.max(2500,f.ms*speedScale):Math.max(1720,f.ms*speedScale);
+ const length=Math.ceil(Math.max(...flyers.map(f=>f.ms)));
+ manyRide={flyers,length,start:performance.now(),rich,snapshot,finished:false,ropeAt:-Infinity,W,H};
  drawManyFlight(manyRide.start);
 }
 function drawManyFlight(now){
@@ -1251,20 +1302,30 @@ function drawManyFlight(now){
    const x=r.rich?-depth*global:0;
    layer.setAttribute('transform','translate('+x.toFixed(2)+' 0)');
  }
+ const ropeDue=r.rich&&dt-r.ropeAt>=42;
+ if(ropeDue)r.ropeAt=dt;
  for(const f of r.flyers){
    const q=Math.min(1,dt/f.ms);
-   const track=q+(r.rich?.077:0)*Math.sin(q*Math.PI*2);
-   const wind=(q*1.68+.13)*Math.PI*2+f.phase;
-   const wave=r.rich?Math.sin(wind)*f.w*.095:0;
-   const y=f.y-f.w*.18*q+wave;
-   const rot=r.rich?(-5+Math.cos(wind*.92)*7):0;
-   f.el.style.transform=`translate3d(${(f.x+(f.end-f.x)*track-f.w*.5).toFixed(2)}px,${(y-f.w*.45).toFixed(2)}px,0) rotate(${rot.toFixed(2)}deg)`;
+   // Nonlinear forward motion is monotonic; even the distant balloons start at t=0.
+   const track=q+(r.rich?(.026+.052*f.gust)*Math.sin(q*twoPi):0);
+   const wind=twoPi*dt/1000/f.period+f.phase;
+   const wave=r.rich?(Math.sin(wind)+.28*Math.sin(wind*.61+.9))*f.swell:0;
+   const y=f.y-f.rise*q+wave;
+   const rot=r.rich?(-7+Math.cos(wind-.38)*f.roll):0;
+   const scaleX=r.scaleX??1,scaleY=r.scaleY??1;
+   f.el.style.transform=`translate3d(${fixed((f.x*(1-track)+r.W*track)*scaleX+f.w*(1.1*track-.5))}px,${fixed((y-f.w*.45)*scaleY)}px,0) rotate(${fixed(rot)}deg)`;
+   if(ropeDue&&q<1)bendManyRope(f.rope,wind-rot*.06,.66+f.depth*.38,true);
  }
  if(dt>=r.length&&!r.finished){
-   r.finished=true; // All sprites are right of the view. Leave one final render frame.
+   r.finished=true;
    requestAnimationFrame(()=>{if(manyRide===r&&flying)nextBalloons();});
  }
 }
+new ResizeObserver(()=>{
+ if(manyRide&&flight.clientWidth){
+  manyRide.scaleX=flight.clientWidth/manyRide.W;manyRide.scaleY=flight.clientHeight/manyRide.H;
+ }
+}).observe(flight);
 function endManyFlight(){
  manyRide=null;manySky.replaceChildren();manySky.hidden=true;
 }
@@ -1446,7 +1507,7 @@ function animate(now){
   const dt=Math.max(0,Math.min(40,now-previousFrame));
   previousFrame=now;
   if(flying){staticPose=false;if(manyMode)drawManyFlight(now);else drawFlight(now);return}
-  if(manyMode)return; // CSS drifts small sprites; pointer moves update the active target.
+  if(manyMode){if(!document.hidden)drawManyIdle(now);return}
   const moving=movingInLesson();
   if(moving||!staticPose){
     const aim=(drag&&drag.moved) ? .54 : 1;
