@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; media-src data:">
 <meta name="theme-color" content="#f9f3e7">
-<title>いろいろ ふうせん v1.6.1</title>
+<title>いろいろ ふうせん v1.7</title>
 <style>
 :root{color-scheme:light;--ink:#49362c;--paper:#fffaf0;--edge:#e8dac8;--green:#365e48;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans CJK JP",sans-serif}
 *{box-sizing:border-box}
@@ -359,6 +359,84 @@ body.intro-page{overflow:hidden}
 #settings .tap-order-options input:disabled:checked+span{
  background:#e7e2d9;border-color:#9b968d;color:#656058;
 }
+/* Isolated rules for the new mode. The existing dock and two flight tracks stay intact. */
+.intro-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.intro-grid .intro-choice:last-child .intro-count{color:#3f6549}
+@media(max-width:520px){
+ .intro{padding-inline:10px}.intro-grid{gap:6px}
+ .intro-choice{padding-inline:1px}
+ .intro-count{font-size:clamp(16px,4.7vw,24px)}
+}
+#many-field[hidden],#many-flight[hidden],#add-balloon[hidden],.many-setting[hidden]{display:none!important}
+.many-mode .stage>.balloon-field{display:none}
+.many-mode .dock{grid-template-columns:minmax(0,1fr) clamp(96px,16vw,162px) clamp(91px,15vw,154px)}
+.add-balloon{
+ display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 6px;
+ min-height:53px;border:1px solid #b78a56;border-radius:14px;background:#fff0c8;
+ box-shadow:0 3px 0 #a9825b;color:#634628;font-size:clamp(12px,1.8vw,19px);
+ font-weight:850;line-height:1.14;cursor:pointer;touch-action:none
+}
+.add-balloon svg{flex:none;width:clamp(16px,2.7vw,26px)}
+.add-balloon small{font-size:.65em;white-space:nowrap;padding:4px;border-radius:8px;background:#fffdf0;color:#6c563e;font-variant-numeric:tabular-nums}
+.add-balloon:active{transform:translateY(2px);box-shadow:0 1px 0 #a9825b}
+.add-balloon[aria-disabled=true]{background:#efe5d2;box-shadow:none;color:#776651;cursor:default}
+@media(max-height:500px){
+ .add-balloon{min-height:47px}.add-balloon small{padding-inline:2px}
+}
+@media(max-width:720px) and (orientation:landscape){
+ .many-mode .add-balloon{display:grid;grid-template-columns:auto 1fr;gap:0 4px}
+ .add-balloon small{grid-column:1/-1;padding:1px 3px;margin:auto}
+ .many-mode .palette{gap:1px;padding-inline:2px}
+}
+@media(max-width:575px) and (orientation:portrait){
+ .many-mode .dock{grid-template-columns:1fr 1fr}
+ .many-mode .palette{grid-column:1/-1}
+ .many-mode .launch-title{margin-inline-start:27%}
+}
+.many-setting select{
+ appearance:auto;justify-self:stretch;min-width:0;height:44px;
+ padding:4px 10px;border:1px solid #cdb28e;border-radius:11px;background:#fffdf3;
+ color:var(--ink);font:inherit
+}
+#many-field,#many-flight{position:absolute;inset:0}
+#many-flight{pointer-events:none}
+.many-slot{position:absolute;top:0;left:0;transform:translate3d(var(--x),var(--y),0);width:var(--size);height:var(--size);transition:transform .255s cubic-bezier(.18,.67,.37,1),width .255s,height .255s}
+.lesson-still .many-slot{transition:none}
+.many-slot .balloon-button{
+ inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;transform:none;
+ border-radius:42%;touch-action:none
+}
+.many-slot .balloon-button .balloon{
+ position:absolute;inset:-3% 0 auto;width:100%;height:auto;aspect-ratio:260/318;
+ filter:none;transform-origin:50% 48%
+}
+.many-slot .many-bob{display:block;width:100%;height:100%;transform:rotate(var(--lean));animation:many-hover var(--period) ease-in-out var(--phase) infinite}
+.many-slot .many-sprite{display:block;width:100%;height:100%;transform-origin:center 55%}
+.many-slot.new .many-sprite{animation:many-puff .41s cubic-bezier(.2,.6,.4,1) both}
+.many-slot.feedback .many-sprite{animation:many-press .42s ease-out both}
+.many-slot .caption{inset:auto auto -1% 50%; min-width:0;min-height:0;font-size:clamp(9px,calc(var(--size) * .13),19px);padding:1px 4px;line-height:1.12;letter-spacing:0;max-width:105%;overflow:hidden}
+.many-slot .caption[hidden]{display:none}
+.many-zone{position:absolute;inset:0 0 5%;border:1px dashed #807358;border-radius:46%;pointer-events:none;opacity:0}
+.aiming .many-zone{opacity:.3}.aiming .many-slot.over .many-zone{opacity:1;border:2px solid #3c654d;background:#faf8cb40}
+.many-slot.ready .target-ring{opacity:.20;stroke-width:6}
+.many-slot .balloon-button:focus-visible{outline-offset:-2px}
+.many-mode .stage.arrive .balloon-button,.lesson-still .many-slot .many-bob,.lesson-still .many-slot .many-sprite{animation:none}
+.many-flyer{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.many-flyer svg{width:100%;height:auto;display:block;overflow:visible}
+.many-flyer .skin{fill:var(--color)}
+.many-flyer.unpainted .skin{fill:#eef8f6;fill-opacity:.17;stroke:#5d7769;stroke-opacity:.9}
+.many-flyer.unpainted .clear-film{opacity:.36}
+@keyframes many-hover{0%,100%{transform:translateY(-2%) rotate(calc(var(--lean) - 1.7deg))}52%{transform:translateY(1.4%) rotate(calc(var(--lean) + 1.8deg))}}
+@keyframes many-puff{0%{transform:translateY(17%) scale(.3,.22)}67%{transform:translateY(-2%) scale(1.06,1.08)}100%{transform:none}}
+@keyframes many-press{0%,100%{transform:none}24%{transform:scale(1.08,.88)}58%{transform:translateY(-5%) scale(.94,1.08)}}
+
+#classic-count-row[hidden]{display:none!important}
+.add-balloon span{white-space:nowrap}
+@media (min-width:721px){
+ .add-balloon{display:grid;grid-template-columns:auto auto;column-gap:4px;row-gap:2px}
+ .add-balloon svg{grid-row:1/3}
+ .add-balloon small{grid-column:2;justify-self:center;padding:1px 3px}
+}
 
 </style>
 </head>
@@ -427,13 +505,17 @@ body.intro-page{overflow:hidden}
  <path d="M46 113l-.4 4M211 116c2 32-9 65-28 85" stroke="#fff3cf" stroke-width="4" stroke-linecap="round" opacity=".7"/>
 </g>
 </g>
-</svg></button><svg class="drop-zone" viewBox="0 0 260 298" aria-hidden="true" focusable="false"><ellipse cx="130" cy="132" rx="138" ry="137"/></svg><div class="caption" hidden><span class="side-label" hidden>みぎ</span><span class="color-label" hidden></span></div></div></div>
+</svg></button><svg class="drop-zone" viewBox="0 0 260 298" aria-hidden="true" focusable="false"><ellipse cx="130" cy="132" rx="138" ry="137"/></svg><div class="caption" hidden><span class="side-label" hidden>みぎ</span><span class="color-label" hidden></span></div></div></div><div id="many-field" hidden></div>
 <div id="status" class="sr" role="status" aria-live="polite"></div>
 <p id="sound-note" class="sound-note" hidden>日本語の よみあげが 使えません</p>
 </section>
 <section class="dock" aria-label="あそぶ">
 <div class="palette" id="palette" role="group" aria-label="いろの パレット" aria-describedby="instructions"></div>
 <p id="instructions" class="sr">色を風船まで運ぶか、色のボタンを押します。色を選んだら風船を飛ばせます。</p>
+<button id="add-balloon" class="add-balloon" type="button" hidden>
+ <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 2C6 2 3 5.4 3 9.4c0 4.4 4.4 7.3 7.5 8.1l-.8 2h3l-.8-2C15 16.5 19 13.6 19 9.2 19 5 15.7 2 11 2Z" fill="#fbe7a7" stroke="#805930" stroke-width="1.5"/><path d="M19 14v8m-4-4h8" stroke="#48664b" stroke-width="2.3" stroke-linecap="round"/></svg>
+ <span>ふうせんを<br>ふやす</span><small id="many-meter" aria-hidden="true">1 / 30</small>
+</button>
 <button type="button" class="launch" id="launch" disabled><svg class="launch-art" viewBox="0 0 180 70" preserveAspectRatio="none" aria-hidden="true" focusable="false">
  <defs>
   <linearGradient id="launch-sky" x1="0%" y1="0%" x2="0%" y2="100%"><stop class="launch-sky-top" stop-color="#b4dce5"/><stop offset="1" class="launch-sky-bottom" stop-color="#f9e9c5"/></linearGradient>
@@ -494,7 +576,7 @@ body.intro-page{overflow:hidden}
 </g>
 <rect width="1200" height="760" fill="url(#flyGrain)"/>
 </svg>
-<div class="fly-track" id="flight-track">
+<div id="many-flight" hidden aria-hidden="true"></div><div class="fly-track" id="flight-track">
 <div class="fly-rise"><div class="fly-cradle">
 <svg class="fly-balloon" viewBox="0 0 260 318" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><radialGradient id="flyVolume" cx="34%" cy="27%" r="74%"><stop stop-color="#fff" stop-opacity=".26"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#382136" stop-opacity=".23"/></radialGradient>
@@ -528,7 +610,8 @@ body.intro-page{overflow:hidden}
 <form method="dialog" class="settings-form">
 <div class="settings-head"><h2 id="settings-title">せってい</h2></div>
 <div class="settings-scroll">
-<div class="setting-row" role="group" aria-labelledby="setting-count"><div class="setting-name"><span id="setting-count">ふうせんの 数</span></div><div class="setting-options"><label><input type="radio" name="count" value="1" checked><span>1つ</span></label><label><input type="radio" name="count" value="2"><span>2つ</span></label></div></div>
+<div class="setting-row" id="classic-count-row" role="group" aria-labelledby="setting-count"><div class="setting-name"><span id="setting-count">ふうせんの 数</span></div><div class="setting-options"><label><input type="radio" name="count" value="1" checked><span>1つ</span></label><label><input type="radio" name="count" value="2"><span>2つ</span></label></div></div>
+<div class="setting-row many-setting" id="many-max-row" hidden><label id="many-label" for="many-max">「たくさん」の 上限<br><small>今いる風船は とばすまで残ります</small></label><select name="manyMax" id="many-max" aria-labelledby="many-label"></select></div>
 <div class="setting-row" role="group" aria-labelledby="setting-tap-enabled"><div class="setting-name"><span id="setting-tap-enabled">タップ操作</span></div><div class="setting-options"><label><input type="radio" name="tapEnabled" value="on" checked><span>ON</span></label><label><input type="radio" name="tapEnabled" value="off"><span>OFF</span></label></div></div>
 <div class="setting-row" role="group" aria-labelledby="setting-drag-enabled"><div class="setting-name"><span id="setting-drag-enabled">ドラッグ操作</span></div><div class="setting-options"><label><input type="radio" name="dragEnabled" value="on" checked><span>ON</span></label><label><input type="radio" name="dragEnabled" value="off"><span>OFF</span></label></div></div>
 <div class="setting-row setting-tap-order" role="group" aria-labelledby="setting-tap-order" aria-describedby="tap-order-help">
@@ -617,6 +700,15 @@ body.intro-page{overflow:hidden}
    <svg class="intro-art" viewBox="0 0 282 153" aria-hidden="true" focusable="false"><use href="#introBalloon" x="30" y="3" width="112" height="145"/><use href="#introBalloon" x="140" y="3" width="112" height="145"/></svg>
    <span class="intro-count">2つ</span>
   </button>
+  <button type="button" class="intro-choice" data-count="many" aria-label="ふうせん たくさん">
+   <svg class="intro-art" viewBox="0 0 282 153" aria-hidden="true" focusable="false">
+    <use href="#introBalloon" x="53" y="30" width="68" height="94"/>
+    <use href="#introBalloon" x="159" y="20" width="65" height="90"/>
+    <use href="#introBalloon" x="66" y="4" width="59" height="81"/>
+    <use href="#introBalloon" x="125" y="0" width="69" height="95"/>
+    <use href="#introBalloon" x="94" y="40" width="82" height="112"/>
+   </svg><span class="intro-count">たくさん</span>
+  </button>
  </div>
 </div>
 </section>
@@ -658,12 +750,13 @@ function normalizePalette(value){
   const a=[...new Set(value.filter(i=>Number.isInteger(i)&&i>=0&&i<colors.length))].sort((a,b)=>a-b);
   return a.length?a.slice(0,8):[...standardPalette];
 }
-const config={palette:[...standardPalette],count:1,tapOrder:'color',tapEnabled:true,dragEnabled:true,effect:true,voice:true,motion:null,colorText:false,sideText:false};
+const config={palette:[...standardPalette],count:1,tapOrder:'color',tapEnabled:true,dragEnabled:true,effect:true,voice:true,motion:null,colorText:false,sideText:false,manyMax:30};
 function movingInLesson(){return config.motion??!reduced.matches}
 try{
   const p=JSON.parse(window.localStorage.getItem(configKey));
   if(p){
     config.palette=normalizePalette(p.palette);
+    if(Number.isInteger(p.manyMax)&&p.manyMax>=1&&p.manyMax<=30)config.manyMax=p.manyMax;
     if(p.count===2)config.count=2;
     if(p.tapOrder==='balloon')config.tapOrder='balloon';
     if(typeof p.tapEnabled==='boolean')config.tapEnabled=p.tapEnabled;
@@ -738,7 +831,7 @@ const buttons=colors.map((c,i)=>{
   return b;
 });
 const canPlay=()=>!flying&&!settings.open&&!shell.classList.contains('opening');
-const balloonFirst=()=>config.tapEnabled&&config.count===2&&config.tapOrder==='balloon';
+const balloonFirst=()=>config.tapEnabled&&moreThanOne()&&config.tapOrder==='balloon';
 const tapOnly=()=>config.tapEnabled&&!config.dragEnabled;
 const directTouch=e=>e.pointerType==='touch'||e.pointerType==='pen';
 function travelExceeded(e,gesture){
@@ -746,7 +839,7 @@ function travelExceeded(e,gesture){
   return over(e)||(typeof e.getCoalescedEvents==='function'&&e.getCoalescedEvents().some(over));
 }
 function sync(){
-  const two=config.count===2, first=balloonFirst();
+  const two=!manyMode&&config.count===2, first=balloonFirst(), multi=moreThanOne();
   stage.classList.toggle('duo',two);shell.classList.toggle('show-color-text',config.colorText);
   slots[1].el.hidden=!two;
   const n=config.palette.length;
@@ -754,20 +847,22 @@ function sync(){
   palette.style.setProperty('--columns',n);
   palette.style.setProperty('--narrow-columns',Math.min(n,4));
   buttons.forEach((b,i)=>{b.hidden=!config.palette.includes(i);b.disabled=flying||b.hidden;b.setAttribute('aria-pressed',String(!first&&i===chosen))});
-  slots.forEach((s,i)=>{
+  const shownSlots=manyMode?manySlots:slots;
+  shownSlots.forEach((s,i)=>{
     const colorShown=config.colorText&&s.color!==null,sideShown=two&&config.sideText;
     s.name.hidden=!colorShown;s.side.hidden=!sideShown;s.caption.hidden=!colorShown&&!sideShown;
     s.caption.classList.toggle('both',colorShown&&sideShown);
     s.el.classList.toggle('colored',s.color!==null);
     const picked=first&&selectedBalloon===i;
-    s.button.disabled=!config.tapEnabled||!two||flying||(!first&&chosen===null);
-    s.el.classList.toggle('ready',!first&&two&&chosen!==null&&!drag&&!flying);
+    s.button.disabled=!config.tapEnabled||!multi||flying||(!first&&chosen===null);
+    s.el.classList.toggle('ready',!first&&multi&&chosen!==null&&!drag&&!flying);
     s.el.classList.toggle('is-picked',picked);
     if(first)s.button.setAttribute('aria-pressed',String(picked));else s.button.removeAttribute('aria-pressed');
-    s.button.setAttribute('aria-label',sides[i]+'の ふうせん'+(s.color===null?'（いろなし）':'（'+colors[s.color].name+'）')+(!first&&two&&chosen!==null?'に '+colors[chosen].name+'を つける':''));
+    s.button.setAttribute('aria-label',slotName(i)+(s.color===null?'（いろなし）':'（'+colors[s.color].name+'）')+(!first&&multi&&chosen!==null?'に '+colors[chosen].name+'を つける':''));
   });
   const wasLocked=launch.disabled;
-  launch.disabled=flying||slots.slice(0,config.count).some(s=>s.color===null);
+  launch.disabled=flying||(!manyMode&&currentSlots().some(s=>s.color===null));
+  syncMany();
   if(launch.disabled)launch.classList.remove('just-ready');
   else if(wasLocked&&movingInLesson())launch.classList.add('just-ready');
 }
@@ -779,15 +874,16 @@ function pick(i){
     return;
   }
   chosen=i;
-  if(config.count===1)paint(0,i);
+  if(!moreThanOne())paint(0,i);
   else {sync();status.textContent=colors[i].name+'。いろを つける ふうせんを えらぼう';}
 }
 function paint(index,i){
-  if(!canPlay()||!config.palette.includes(i)||index<0||index>=config.count)return;
-  const s=slots[index],c=colors[i];if(config.tapEnabled&&!balloonFirst())chosen=i;s.color=i;s.hit=performance.now();
+  if(!canPlay()||!config.palette.includes(i)||index<0||index>=currentSlots().length)return;
+  const s=currentSlots()[index],c=colors[i];if(config.tapEnabled&&!balloonFirst())chosen=i;s.color=i;s.hit=performance.now();
   s.skin.style.setProperty('--color',c.hex);
   s.caption.style.setProperty('--chosen',c.hex);s.name.textContent=c.name;
-  status.textContent=config.count===1?c.name:sides[index]+'の ふうせん：'+c.name;
+  status.textContent=!moreThanOne()?c.name:slotName(index)+'：'+c.name;
+  if(manyMode){s.el.classList.remove('new','feedback');void s.skin.getBoundingClientRect();}
   s.el.classList.add('feedback');clearTimeout(s.timer);
   s.timer=setTimeout(()=>s.el.classList.remove('feedback'),520);
   sync();if(config.voice)say(i);
@@ -800,17 +896,18 @@ function clearSlot(s){
 function resetBalloons(){
   chosen=null;selectedBalloon=null;status.textContent='';
   slots.forEach(clearSlot);
+  if(manyMode){clearMany();spawnMany();layoutMany();}
   sync();
 }
 function chooseBalloon(i){
-  if(!canPlay()||!config.tapEnabled||drag||balloonTap||config.count!==2||slots[i].button.disabled)return;
+  if(!canPlay()||!config.tapEnabled||drag||balloonTap||!moreThanOne()||currentSlots()[i]?.button.disabled)return;
   if(balloonFirst()){
     selectedBalloon=selectedBalloon===i?null:i;
-    status.textContent=selectedBalloon===null?'ふうせんの せんたくを とりけしたよ':sides[i]+'の ふうせんを えらんだよ';
+    status.textContent=selectedBalloon===null?'ふうせんの せんたくを とりけしたよ':slotName(i)+'を えらんだよ';
     sync();
   }else if(chosen!==null)paint(i,chosen);
 }
-slots.forEach((s,i)=>{
+function bindSlot(s,i){
   s.button.addEventListener('click',e=>{
     // Pointer release already handled this in tap-only mode. Keyboard and
     // assistive click (detail === 0) still work.
@@ -823,7 +920,8 @@ slots.forEach((s,i)=>{
     try{s.button.setPointerCapture(e.pointerId)}catch{}
   });
   s.button.addEventListener('lostpointercapture',cancel);
-});
+}
+slots.forEach(bindSlot);
 function begin(e,b,i){
   if(!canPlay()||b.hidden||drag||balloonTap||e.button!==0||e.isPrimary===false)return;
   const allowDrag=config.dragEnabled,allowTap=config.tapEnabled,touch=directTouch(e);
@@ -834,6 +932,7 @@ function begin(e,b,i){
   try{b.setPointerCapture(e.pointerId)}catch{}
 }
 function targetAt(x,y){
+  if(manyMode)return nearestMany(x,y);
   let winner=-1,best=1+1e-8;
   for(let i=0;i<config.count;i++){
     const zone=slots[i].zone,m=zone.getScreenCTM();
@@ -851,7 +950,11 @@ function targetAt(x,y){
 function updateTarget(){
   if(!drag||!drag.moved)return;
   const n=targetAt(drag.atX,drag.atY);
-  slots.forEach((s,i)=>s.el.classList.toggle('over',i===n));
+  if(manyMode){
+    if(n===lastManyHit)return;
+    manySlots[lastManyHit]?.el.classList.remove('over');
+    manySlots[n]?.el.classList.add('over');lastManyHit=n;
+  }else slots.forEach((s,i)=>s.el.classList.toggle('over',i===n));
 }
 function move(e){
   if(balloonTap&&e.pointerId===balloonTap.id){
@@ -869,7 +972,7 @@ function clearDrag(){
   if(!drag)return;
   const {id,b}=drag;drag=null;
   ghost.hidden=true;b.classList.remove('grabbed');stage.classList.remove('dragging','aiming');
-  slots.forEach(s=>s.el.classList.remove('over'));sync();
+  currentSlots().forEach(s=>s.el.classList.remove('over'));lastManyHit=-1;sync();
   try{if(b.hasPointerCapture(id))b.releasePointerCapture(id)}catch{}
 }
 function clearBalloonTap(){
@@ -902,6 +1005,7 @@ document.addEventListener('pointercancel',cancel);
 window.addEventListener('blur',clearInput);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 function syncSettings(){
+  manyLimit.value=String(config.manyMax);
   byId('palette-count').textContent=config.palette.length+'色';
   settings.querySelector('.setting-tap-order').setAttribute('aria-disabled',String(!config.tapEnabled));
   for(const radio of settings.querySelectorAll('input[type="radio"]')){
@@ -931,6 +1035,9 @@ settings.addEventListener('change',e=>{
   if(name==='count'){
     if(!['1','2'].includes(value)||Number(value)===config.count)return;
     config.count=Number(value);clearInput();stopVoice();resetBalloons();
+  }else if(name==='manyMax'){
+    const n=Number(value);if(!manyMode||!Number.isInteger(n)||n<1||n>30)return;
+    config.manyMax=n;syncMany();
   }else if(name==='tapEnabled'||name==='dragEnabled'){
     if(!['on','off'].includes(value)||config[name]===(value==='on'))return;
     config[name]=value==='on';
@@ -946,7 +1053,7 @@ settings.addEventListener('change',e=>{
   }else if(name==='motion'){
     setMotion(value==='on');return;
   }else if(name==='effect'){
-    config.effect=value==='on';if(!config.effect)stopGrabAudio();else primeGrabAudio(e)
+    config.effect=value==='on';if(!config.effect){stopGrabAudio();stopAddNote();}else primeGrabAudio(e)
   }else return;
   saveConfig();
 });
@@ -954,12 +1061,20 @@ function nextBalloons(){
   if(!flying)return;
   clearTimeout(flightTimer);flying=false;flight.hidden=true;
   shell.classList.remove('flight-active');
+  if(manyMode)endManyFlight();
   stage.classList.add('arrive');setTimeout(()=>stage.classList.remove('arrive'),390);
-  resetBalloons();if(restoreFocus)buttons[config.palette[0]].focus();
+  resetBalloons();if(restoreFocus)(manyMode?addButton:buttons[config.palette[0]]).focus({preventScroll:true});
 }
 launch.addEventListener('click',e=>{
   if(!canPlay()||launch.disabled)return;
   restoreFocus=e.detail===0;clearInput();flying=true;sync();stage.classList.remove('arrive');
+  if(manyMode){
+    stopVoice();stopAddNote();
+    shell.classList.add('flight-active');flight.hidden=false;beginManyFlight();
+    flightTimer=setTimeout(()=>{if(manyMode&&flying&&!document.hidden)drawManyFlight(performance.now())},manyRide.length+120);
+    return;
+  }
+  tracks[0].hidden=false;
   const two=config.count===2;
   flight.classList.toggle('duo',two);tracks[1].hidden=!two;
   for(let i=0;i<config.count;i++)tracks[i].style.setProperty('--fly-color',colors[slots[i].color].hex);
@@ -967,8 +1082,193 @@ launch.addEventListener('click',e=>{
   flightTimer=setTimeout(nextBalloons,two?2990:2850);
 });
 tracks.forEach((track,i)=>track.addEventListener('animationend',e=>{
-  if(e.target===track&&e.animationName==='fly-across'&&i===config.count-1)nextBalloons();
+  if(!manyMode&&e.target===track&&e.animationName==='fly-across'&&i===config.count-1)nextBalloons();
 }));
+// The original modes still use slots and the original dual flight renderer.
+// This module supplies geometry, one add cue, and a single clock for a whole flock.
+const manyField=byId('many-field'),manySky=byId('many-flight'),addButton=byId('add-balloon'),manyLimit=byId('many-max');
+const manySlots=[];
+let manyMode=false,manyRide=null,lastManyHit=-1,addNote=null;
+const currentSlots=()=>manyMode?manySlots:slots.slice(0,config.count);
+const moreThanOne=()=>manyMode||config.count===2;
+const slotName=i=>manyMode?String(i+1)+'ばんの ふうせん':sides[i]+'の ふうせん';
+const seed=(i,k)=>{const x=Math.sin(51.739*(i+1)+k*43.171)*15837.761;return x-Math.floor(x);};
+function setMany(value){
+ manyMode=Boolean(value);shell.classList.toggle('many-mode',manyMode);
+ manyField.hidden=addButton.hidden=!manyMode;
+ for(const input of settings.querySelectorAll('input[name=count]'))input.disabled=manyMode;
+ byId('many-max-row').hidden=!manyMode;
+ byId('classic-count-row').hidden=manyMode;
+ if(!manyMode)clearMany();
+}
+function clearMany(){
+ for(const slot of manySlots)clearTimeout(slot.timer);
+ manySlots.length=0;manyField.replaceChildren();
+ lastManyHit=-1;
+}
+function manyMarkup(fly=false){
+ const rope=fly?'M130 259C105 268 96 282 69 288S41 297 26 305':'M130 259C115 269 145 276 136 292C133 299 133 303 135 309';
+ return `<svg ${fly?'':'class="balloon"'} viewBox="0 0 260 318" focusable="false" aria-hidden="true">
+ <path d="${rope}" fill="none" stroke="#80684e" stroke-width="3.9" stroke-linecap="round"/>
+ <use href="#shape-0" class="target-ring" fill="none"/>
+ <path d="M128 243h4l10 16q-12 5-24 0Z" class="skin" stroke="#59463c" stroke-opacity=".57" stroke-width="4"/>
+ <use href="#shape-0" class="skin" stroke="#59463c" stroke-opacity=".63" stroke-width="4"/>
+ <use href="#shape-0" fill="url(#volume-0)" class="clear-film"/>
+ <path d="M62 101q12-35 47-47m-52 64v5" fill="none" stroke="#fff" stroke-opacity=".73" stroke-width="9" stroke-linecap="round"/>
+ <g class="picked-finish" fill="none"><use href="#shape-0" stroke="#fff2bc" stroke-width="16"/><use href="#shape-0" stroke="#825139" stroke-width="6.5"/></g>
+ </svg>`;
+}
+function spawnMany(celebrate=false){
+ const i=manySlots.length,el=document.createElement('div');
+ el.className='many-slot balloon-slot';el.dataset.slot=i;el.dataset.manySlot='';
+ el.innerHTML='<button class="balloon-button" type="button"><span class="many-bob"><span class="many-sprite">'+manyMarkup()+'</span></span></button><span class="many-zone" aria-hidden="true"></span><div class="caption" hidden><span class="side-label" hidden></span><span class="color-label" hidden></span></div>';
+ const get=sel=>el.querySelector(sel);
+ const slot={el,button:get('button'),skin:get('.balloon'),zone:get('.many-zone'),caption:get('.caption'),
+   side:get('.side-label'),name:get('.color-label'),color:null,hit:-Infinity,timer:0,point:null};
+ el.style.setProperty('--lean',((seed(i,6)-.5)*12).toFixed(1)+'deg');
+ el.style.setProperty('--period',(3.3+seed(i,7)*3).toFixed(2)+'s');
+ el.style.setProperty('--phase',(-seed(i,8)*4).toFixed(2)+'s');
+ bindSlot(slot,i);manySlots.push(slot);manyField.append(el);
+ if(celebrate){el.classList.add('new');setTimeout(()=>el.classList.remove('new'),440)}
+}
+function layoutMany(){
+ if(!manyMode||!manySlots.length||!manyField.clientWidth)return;
+ const W=manyField.clientWidth,H=manyField.clientHeight,n=manySlots.length;
+ const pad=6,w=W-2*pad,h=H-2*pad;
+ // Choose a row count for maximum usable diameter. Mild stagger and stable seed:
+ // irregular enough to look afloat, without hiding another balloon's color.
+ let best=null;
+ for(let rows=1;rows<=n;rows++){
+   const cols=Math.ceil(n/rows);
+   const sz=Math.min(w/cols*.88,h/rows*.89,343);
+   if(!best||sz>best.sz)best={rows,cols,sz};
+ }
+ const {rows,sz}=best, points=[];
+ // Stable stagger, extent-limited independently for every row.
+ const reserve=Math.min(22,Math.max(0,w-best.cols*sz)*.25);
+ const usable=w-2*reserve;
+ for(let row=0;row<rows;row++){
+   const count=Math.floor(n/rows)+(row<n%rows?1:0);
+   const step=usable/count, dy=h/rows;
+   const stagger=rows===1?0:reserve*(row%2===0?-.8:.8);
+   const maxX=Math.min(31,Math.max(0,(step-sz)*.34)),maxY=Math.min(29,Math.max(0,(dy-sz)*.44));
+   for(let col=0;col<count;col++){
+     const key=row*11+col;
+     const x=pad+reserve+stagger+step*(col+.5)+(seed(key,1)*2-1)*maxX;
+     const y=pad+dy*(row+.5)+(.73*(seed(key,2)*2-1)+.27*Math.sin(col*1.12+row*1.7))*maxY;
+     const size=sz*(.87+seed(key,3)*.13);
+     points.push({x,y,size});
+   }
+ }
+ // Greedy nearest assignment leaves all identities and paint intact and
+ // avoids a same-index swap across the screen when a row is introduced.
+ for(const s of manySlots){
+   const p0=s.point??{x:W*.5,y:H*.5};
+   let k=0,d=Infinity;
+   points.forEach((p,i)=>{const di=(p.x-p0.x)**2+(p.y-p0.y)**2;if(di<d){d=di;k=i}});
+   const p=points.splice(k,1)[0];s.point=p;
+   s.el.style.setProperty('--x',(p.x-p.size*.5).toFixed(2)+'px');
+   s.el.style.setProperty('--y',(p.y-p.size*.5).toFixed(2)+'px');
+   s.el.style.setProperty('--size',p.size.toFixed(2)+'px');
+ }
+}
+new ResizeObserver(layoutMany).observe(stage);
+function syncMany(){
+ if(!manyMode)return;
+ const n=manySlots.length,max=config.manyMax;
+ byId('many-meter').textContent=n+' / '+max;
+ addButton.setAttribute('aria-label','ふうせんを ふやす。'+n+'こ、上限 '+max+'こ');
+ addButton.setAttribute('aria-disabled',String(n>=max||flying));
+}
+function stopAddNote(){
+ if(addNote){try{addNote.stop()}catch{} addNote=null;}
+}
+function cueAdd(i){
+ if(!config.effect||document.hidden||!prepareGrabAudio())return;
+ if(grabContext.state!=='running')return; // No delayed replay if the device is muted/locked.
+ try{
+   stopAddNote();
+   const ctx=grabContext,start=ctx.currentTime,span=.132,osc=ctx.createOscillator(),vol=ctx.createGain();
+   const hz=435+[0,7,16,24,31][i%5]*4;
+   osc.type='sine';osc.frequency.setValueAtTime(hz,start);osc.frequency.exponentialRampToValueAtTime(hz*1.56,start+.10);
+   vol.gain.setValueAtTime(.0001,start);vol.gain.exponentialRampToValueAtTime(.09,start+.017);
+   vol.gain.exponentialRampToValueAtTime(.0001,start+span);
+   osc.connect(vol);vol.connect(ctx.destination);osc.onended=()=>{osc.disconnect();vol.disconnect();if(addNote===osc)addNote=null};
+   addNote=osc;osc.start(start);osc.stop(start+span+.004);
+ }catch{}
+}
+function addOne(){
+ if(!manyMode||!canPlay()||manySlots.length>=config.manyMax)return;
+ spawnMany(true);layoutMany();sync();cueAdd(manySlots.length);
+ status.textContent='ふうせん '+manySlots.length+'こ';
+}
+addButton.addEventListener('click',addOne);
+for(let i=1;i<=30;i++)manyLimit.add(new Option(i+'こ',i));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAddNote()});
+function nearestMany(x,y){
+ let best=1,index=-1;
+ for(const [i,s] of manySlots.entries()){
+   const r=s.zone.getBoundingClientRect();
+   if(!r.width||!r.height)continue;
+   const d=((x-r.left-r.width*.5)/(r.width*.52))**2+((y-r.top-r.height*.5)/(r.height*.54))**2;
+   if(d<best){best=d;index=i;}
+ }
+ return index;
+}
+function beginManyFlight(){
+ tracks.forEach(t=>t.hidden=true);flight.classList.remove('duo');
+ manySky.hidden=false;
+ const W=flight.clientWidth,H=flight.clientHeight,count=manySlots.length,rich=movingInLesson();
+ const layers=count<4?count:count<10?3:count<19?4:5;
+ const showNow=count>9?Math.round(count*.45):count;
+ const length=count<=2?2740:count<=9?3110:3950;
+ const snapshot=manySlots.map(s=>s.color);
+ const flyers=snapshot.map((color,i)=>{
+   const el=document.createElement('div');
+   el.className='many-flyer'+(color===null?' unpainted':'');el.dataset.index=i;el.dataset.color=color??'clear';
+   el.innerHTML=manyMarkup(true);
+   if(color!==null)el.style.setProperty('--color',colors[color].hex);
+   const lane=(i%layers)/(layers-1||1),depth=layers===1?.65:.22+.78*lane;
+   const maxSize=count<=2?Math.min(224,H*.40,W*.31):Math.min(184,H*.29,W*.235);
+   const jumbo=count>=10&&i%9===4?1.16:1;
+   const w=maxSize*(.51+.49*depth)*(.88+seed(i,4)*.24)*jumbo;
+   const y=H*(layers===1?.36:.15+.54*lane)+(seed(i,2)-.5)*H*.067;
+   const x=i<showNow?W*(.055+.62*(i+.5)/showNow)+(seed(i,5)-.5)*W*.09:-w*.80-W*(.022+.71*(i-showNow)/(count-showNow||1));
+   const end=W+w*1.25;
+   const ms=length*(.64+.35*(i/Math.max(1,count-1)))*(.97+.03*seed(i,8));
+   el.style.width=w.toFixed(2)+'px';el.style.zIndex=String(Math.round(depth*100));
+   manySky.append(el);
+   return {el,x,y,w,end,ms,depth,phase:seed(i,7)*2*Math.PI};
+ });
+ manyRide={flyers,length,start:performance.now(),rich,snapshot,finished:false};
+ drawManyFlight(manyRide.start);
+}
+function drawManyFlight(now){
+ const r=manyRide;if(!r)return;
+ const dt=Math.max(0,now-r.start),global=Math.min(1,dt/r.length);
+ for(const layer of flightLayers){
+   const depth=+layer.dataset.depth;
+   const x=r.rich?-depth*global:0;
+   layer.setAttribute('transform','translate('+x.toFixed(2)+' 0)');
+ }
+ for(const f of r.flyers){
+   const q=Math.min(1,dt/f.ms);
+   const track=q+(r.rich?.077:0)*Math.sin(q*Math.PI*2);
+   const wind=(q*1.68+.13)*Math.PI*2+f.phase;
+   const wave=r.rich?Math.sin(wind)*f.w*.095:0;
+   const y=f.y-f.w*.18*q+wave;
+   const rot=r.rich?(-5+Math.cos(wind*.92)*7):0;
+   f.el.style.transform=`translate3d(${(f.x+(f.end-f.x)*track-f.w*.5).toFixed(2)}px,${(y-f.w*.45).toFixed(2)}px,0) rotate(${rot.toFixed(2)}deg)`;
+ }
+ if(dt>=r.length&&!r.finished){
+   r.finished=true; // All sprites are right of the view. Leave one final render frame.
+   requestAnimationFrame(()=>{if(manyRide===r&&flying)nextBalloons();});
+ }
+}
+function endManyFlight(){
+ manyRide=null;manySky.replaceChildren();manySky.hidden=true;
+}
+
 syncSettings();resetBalloons();
 
 // The editor works on a draft; leaving with “もどる” or Escape discards it.
@@ -1145,7 +1445,8 @@ function animate(now){
   requestAnimationFrame(animate);
   const dt=Math.max(0,Math.min(40,now-previousFrame));
   previousFrame=now;
-  if(flying){staticPose=false;drawFlight(now);return}
+  if(flying){staticPose=false;if(manyMode)drawManyFlight(now);else drawFlight(now);return}
+  if(manyMode)return; // CSS drifts small sprites; pointer moves update the active target.
   const moving=movingInLesson();
   if(moving||!staticPose){
     const aim=(drag&&drag.moved) ? .54 : 1;
@@ -1162,7 +1463,7 @@ requestAnimationFrame(animate);
 // movement from the lesson and its margins, never taps or pointer events.
 // Keep native click synthesis on enabled balloon and launch buttons.
 function startsInTouchExemption(target) {
-  return target instanceof Element && !!target.closest('#shell > header, #settings, .balloon-button:not(:disabled), #launch:not(:disabled), .intro-choice');
+  return target instanceof Element && !!target.closest('#shell > header, #settings, .balloon-button:not(:disabled), #launch:not(:disabled), .intro-choice, #add-balloon');
 }
 document.addEventListener('touchmove', event => {
   if (event.cancelable && !startsInTouchExemption(event.target)) event.preventDefault();
@@ -1259,12 +1560,14 @@ for(const card of introChoices)card.addEventListener('click',event=>{
   introPending=true;
   card.classList.add('picked');
   const moveFocus=event.detail===0&&event.isTrusted;
+  const isMany=card.dataset.count==='many';
   const count=Number(card.dataset.count);
   let timeout=0;
   function enter(){
     if(intro.hidden)return;
     clearTimeout(timeout);
-    config.count=count;
+    if(!isMany)config.count=count;
+    setMany(isMany);
     shell.classList.remove('opening');document.body.classList.remove('intro-page');
     intro.hidden=true;
     syncSettings();resetBalloons();saveConfig();
